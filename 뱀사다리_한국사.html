@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>3학년 역사 뱀사다리 퀴즈</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sky:#6ea8ff; --sky2:#5b94f0;
+  --panel:#fdfbf2; --ink:#1a1530; --muted:#5d5873;
+  --line:#1a1530; --shadow:#1a1530;
+  --cellA:#f6c77e; --cellB:#eaa95c;
+  --brick:#c8532e; --gold:#ffd23f; --mint:#43d18a; --pink:#ff6fae; --violet:#8a63ff;
+  --qcell:#9fd8ff; --itemcell:#ffe77a;
+  --good:#1fa65a; --bad:#e2412f;
+  --px:"Press Start 2P", "Do Hyeon", monospace;
+  --ko:"Do Hyeon", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --sky:#1c1a44; --sky2:#16143a;
+    --panel:#2a2658; --ink:#f5f1ff; --muted:#b5addb;
+    --line:#07061a; --shadow:#000;
+    --cellA:#3e3780; --cellB:#332d6c;
+    --qcell:#1f5f8f; --itemcell:#7d6a18;
+  }
+}
+:root[data-theme="dark"]{
+  --sky:#1c1a44; --sky2:#16143a;
+  --panel:#2a2658; --ink:#f5f1ff; --muted:#b5addb;
+  --line:#07061a; --shadow:#000;
+  --cellA:#3e3780; --cellB:#332d6c;
+  --qcell:#1f5f8f; --itemcell:#7d6a18;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  background:var(--sky);
+  background-image:linear-gradient(var(--sky2) 2px, transparent 2px),linear-gradient(90deg,var(--sky2) 2px, transparent 2px);
+  background-size:32px 32px;
+  color:var(--ink); font-family:var(--ko); font-size:18px;
+  -webkit-tap-highlight-color:transparent; user-select:none;
+}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.05) 0 2px,transparent 2px 4px);z-index:999}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+.hidden{display:none!important}
+
+.box{background:var(--panel);border:4px solid var(--line);box-shadow:6px 6px 0 var(--shadow)}
+.btn{border:4px solid var(--line);background:var(--gold);color:#1a1530;padding:10px 16px;cursor:pointer;
+  box-shadow:4px 4px 0 var(--shadow);font-family:var(--ko);font-size:20px;line-height:1.2}
+.btn:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--shadow)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.chip:focus-visible{outline:3px dashed var(--pink);outline-offset:3px}
+.btn.alt{background:#fff}
+.btn.red{background:var(--brick);color:#fff}
+.btn.green{background:var(--mint)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.big{font-size:26px;padding:14px 20px}
+
+/* ---------- SETUP ---------- */
+#setup{min-height:100%;display:flex;justify-content:center;padding:24px 16px 48px}
+.setup-inner{width:100%;max-width:880px}
+.title{text-align:center;margin:12px 0 24px}
+.title .logo{font-family:"Press Start 2P",monospace;font-size:clamp(20px,4.6vw,40px);color:var(--gold);
+  text-shadow:4px 4px 0 var(--line),-2px -2px 0 var(--line),2px -2px 0 var(--line),-2px 2px 0 var(--line);letter-spacing:2px;line-height:1.4}
+.title .ko{font-size:clamp(26px,5vw,44px);color:#fff;text-shadow:3px 3px 0 var(--line);margin-top:6px}
+.title .blink{font-family:"Press Start 2P",monospace;font-size:12px;color:#fff;text-shadow:2px 2px 0 var(--line);margin-top:14px;animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.setup-card{padding:20px;margin-bottom:18px}
+.setup-card h2{margin:0 0 12px;font-size:24px;font-weight:normal;display:flex;align-items:center;gap:10px}
+.setup-card h2 .n{font-family:"Press Start 2P",monospace;font-size:12px;background:var(--line);color:var(--gold);padding:6px 8px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.mode{border:4px solid var(--line);padding:16px;cursor:pointer;background:var(--panel);text-align:left;box-shadow:4px 4px 0 var(--shadow)}
+.mode .ic{font-size:40px}
+.mode b{display:block;font-size:26px;font-weight:normal;margin:4px 0}
+.mode span{color:var(--muted);font-size:17px}
+.mode.on{background:var(--gold);color:#1a1530}
+.mode.on span{color:#4a3f2a}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+.row label.lbl{min-width:130px;font-size:20px}
+.chip{border:3px solid var(--line);padding:8px 14px;background:var(--panel);cursor:pointer;font-size:19px;box-shadow:3px 3px 0 var(--shadow)}
+.chip.on{background:var(--violet);color:#fff}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:8px}
+.names .nm{display:flex;align-items:center;gap:8px;border:3px solid var(--line);padding:6px 8px;background:var(--panel)}
+.names input{border:none;background:transparent;width:100%;font-size:20px;outline:none}
+.swatch{width:26px;height:26px;border:3px solid var(--line);flex:none;display:grid;place-items:center;font-family:"Press Start 2P";font-size:9px;color:#fff;text-shadow:1px 1px 0 #000}
+.hint{color:var(--muted);font-size:16px;line-height:1.5}
+textarea#qtext{width:100%;min-height:220px;border:3px solid var(--line);background:var(--panel);padding:10px;font-size:17px;line-height:1.5;resize:vertical;user-select:text;font-family:var(--ko)}
+.fmt{background:var(--line);color:#e9e4ff;padding:12px 14px;font-size:16px;line-height:1.7;overflow-x:auto;white-space:pre;user-select:text}
+.fmt em{color:var(--gold);font-style:normal}
+.qstatus{font-size:18px;margin-left:auto}
+.qstatus.ok{color:var(--good)} .qstatus.err{color:var(--bad)}
+details summary{cursor:pointer;font-size:20px;list-style:none}
+details summary::before{content:"▶ ";font-size:14px}
+details[open] summary::before{content:"▼ "}
+.start-wrap{text-align:center;margin-top:8px}
+
+/* ---------- GAME ---------- */
+#game{height:100vh;height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;padding:12px}
+.board-wrap{display:flex;align-items:center;justify-content:center;min-height:0;min-width:0}
+.board{position:relative;width:min(100%, calc((100dvh - 24px) * var(--ar)));aspect-ratio:var(--ar);
+  border:5px solid var(--line);box-shadow:8px 8px 0 var(--shadow);container-type:inline-size;background:var(--line)}
+.cells{position:absolute;inset:0;display:grid;gap:0}
+.cell{position:relative;border:1px solid rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.cell.a{background:var(--cellA)} .cell.b{background:var(--cellB)}
+.cell.q{background:var(--qcell)} .cell.item{background:var(--itemcell)}
+.cell.goal{background:repeating-conic-gradient(#fff 0 25%, #1a1530 0 50%) 0 0/ 25% 25%}
+.cell .num{position:absolute;top:3%;left:5%;font-family:"Press Start 2P",monospace;font-size:calc(100cqw / var(--cols) * .14);color:var(--ink);opacity:.75}
+.cell .ic{font-size:calc(100cqw / var(--cols) * .38);line-height:1;filter:drop-shadow(2px 2px 0 rgba(0,0,0,.35))}
+.cell .qm{font-family:"Press Start 2P",monospace;font-size:calc(100cqw / var(--cols) * .3);color:#fff;text-shadow:3px 3px 0 var(--line)}
+.cell.goal .ic{background:var(--gold);padding:4% 6%;border:3px solid var(--line);font-family:"Press Start 2P",monospace;font-size:calc(100cqw / var(--cols) * .12);filter:none;color:#1a1530}
+.cell.start .ic{font-family:"Press Start 2P",monospace;font-size:calc(100cqw / var(--cols) * .11);filter:none;background:var(--mint);padding:4% 6%;border:3px solid var(--line);color:#1a1530}
+svg.overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.tokens{position:absolute;inset:0;pointer-events:none}
+.token{position:absolute;width:calc(100% / var(--cols) * .4);aspect-ratio:1;transform:translate(-50%,-50%);
+  border:3px solid var(--line);display:grid;place-items:center;font-family:"Press Start 2P",monospace;
+  font-size:calc(100cqw / var(--cols) * .15);color:#fff;text-shadow:2px 2px 0 #000;
+  box-shadow:3px 3px 0 rgba(0,0,0,.5);transition:left .18s steps(3), top .18s steps(3);border-radius:0}
+.token.fly{transition:left .7s ease-in-out, top .7s ease-in-out}
+.token.me{z-index:5;animation:hop .6s steps(2) infinite}
+@keyframes hop{50%{margin-top:-6px}}
+
+.side{display:flex;flex-direction:column;gap:12px;min-height:0}
+.turnbox{padding:14px;text-align:center}
+.turnbox .lab{font-family:"Press Start 2P",monospace;font-size:10px;color:var(--muted)}
+.turnbox .who{font-size:30px;margin:6px 0 10px;display:flex;align-items:center;justify-content:center;gap:10px}
+.dice{width:92px;height:92px;margin:0 auto 12px;background:#fff;border:5px solid var(--line);box-shadow:5px 5px 0 var(--shadow);
+  display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:10px;cursor:pointer}
+.dice i{display:block;width:16px;height:16px;background:var(--line);margin:auto;visibility:hidden}
+.dice i.on{visibility:visible}
+.dice.shake{animation:shake .1s steps(2) infinite}
+@keyframes shake{0%{transform:rotate(-8deg)}100%{transform:rotate(8deg)}}
+#rollBtn{width:100%}
+.players{padding:10px;overflow:auto;flex:1;min-height:120px}
+.pl{display:flex;align-items:center;gap:10px;padding:8px;border:3px solid transparent;margin-bottom:4px}
+.pl.cur{border-color:var(--line);background:var(--gold);color:#1a1530}
+.pl .pn{flex:1;font-size:21px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl .pp{font-family:"Press Start 2P",monospace;font-size:12px}
+.pl .st{font-size:15px;opacity:.85}
+.logbox{padding:10px 12px;font-size:16px;line-height:1.45;max-height:150px;overflow:auto}
+.logbox div{border-bottom:2px dotted rgba(128,128,128,.4);padding:3px 0}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tools .btn{flex:1;font-size:16px;padding:8px 6px}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:15px;padding:10px 12px}
+
+@media (max-width:900px), (orientation:portrait){
+  #game{grid-template-columns:1fr;height:auto;min-height:100dvh}
+  .board{width:min(100%, calc((100dvh - 330px) * var(--ar)))}
+  .side{display:grid;grid-template-columns:1fr 1fr;align-items:start}
+  .side .turnbox{grid-row:span 2}
+  .side .logbox,.side .tools,.side .legend{grid-column:1 / -1}
+}
+@media (max-width:560px){
+  .side{grid-template-columns:1fr}
+  .board{width:100%}
+  .modes{grid-template-columns:1fr}
+}
+
+/* ---------- MODAL ---------- */
+.modal-bg{position:fixed;inset:0;background:rgba(10,8,30,.72);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal{width:min(720px,100%);max-height:92dvh;overflow:auto;padding:22px;animation:pop .22s steps(3)}
+@keyframes pop{from{transform:scale(.6)}to{transform:scale(1)}}
+.modal .mh{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.modal .mh .big{font-size:44px}
+.modal .mh h3{margin:0;font-weight:normal;font-size:32px}
+.modal .sub{color:var(--muted);font-size:19px;margin-bottom:12px}
+.qbox{background:var(--line);color:#fff;padding:18px;font-size:clamp(22px,3.2vw,30px);line-height:1.45;margin:10px 0 14px;user-select:text;word-break:keep-all}
+.qtag{display:inline-block;font-family:"Press Start 2P",monospace;font-size:10px;background:var(--pink);color:#fff;padding:5px 7px;margin-bottom:10px}
+.opts{display:grid;gap:10px}
+.opts.two{grid-template-columns:1fr 1fr}
+.opt{text-align:left;font-size:clamp(19px,2.6vw,24px);background:var(--panel);color:var(--ink);display:flex;gap:10px;align-items:flex-start;word-break:keep-all}
+.opts.two .opt{justify-content:center;font-family:"Press Start 2P",monospace;font-size:40px;padding:18px}
+.opt .k{font-family:"Press Start 2P",monospace;font-size:14px;background:var(--line);color:var(--gold);padding:5px 7px;flex:none;margin-top:2px}
+.opt.right{background:var(--mint);color:#1a1530}
+.opt.wrong{background:var(--bad);color:#fff}
+.timer{height:16px;border:3px solid var(--line);background:var(--panel);margin-bottom:10px}
+.timer div{height:100%;background:var(--mint);width:100%}
+.timer.warn div{background:var(--bad)}
+.result{margin-top:14px;padding:14px;border:4px solid var(--line);font-size:22px;line-height:1.5}
+.result.ok{background:#c8f5d9;color:#0e3b22} .result.no{background:#ffd0c8;color:#4a0f06}
+.result .ans{font-size:26px}
+.mfoot{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.center{text-align:center}
+.item-anim{font-size:90px;text-align:center;animation:spin .5s steps(4)}
+@keyframes spin{from{transform:rotate(-180deg) scale(.3)}to{transform:none}}
+.rank{width:100%;border-collapse:collapse;font-size:21px;margin-top:8px}
+.rank td,.rank th{border-bottom:2px dashed rgba(128,128,128,.5);padding:8px 6px;text-align:left;font-weight:normal}
+.rank th{color:var(--muted);font-size:17px}
+.wronglist{margin-top:10px;font-size:18px;line-height:1.5}
+.wronglist div{padding:8px 0;border-bottom:2px dotted rgba(128,128,128,.5)}
+.wronglist b{font-weight:normal;color:var(--brick)}
+.toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:60;padding:10px 18px;font-size:22px;animation:pop .2s steps(3)}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:49;overflow:hidden}
+.confetti i{position:absolute;width:12px;height:12px;top:-20px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh)}}
+/* ---------- 인생역전 ---------- */
+.lifeswap{position:fixed;inset:0;z-index:70;display:grid;place-items:center;overflow:hidden;animation:lsFlash .16s steps(1) infinite}
+@keyframes lsFlash{0%{background:#ff2b6b}25%{background:#ffd23f}50%{background:#3d8bff}75%{background:#43d18a}}
+.lifeswap .rays{position:absolute;left:50%;top:50%;width:250vmax;height:250vmax;transform:translate(-50%,-50%);
+  background:repeating-conic-gradient(rgba(255,255,255,.55) 0 7deg, rgba(255,255,255,0) 7deg 14deg);animation:lsSpin 4s linear infinite}
+@keyframes lsSpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.lifeswap .inner{position:relative;text-align:center;width:min(640px,94vw)}
+.lifeswap .word{font-size:clamp(46px,13vw,108px);color:#fff;line-height:1.1;letter-spacing:3px;
+  text-shadow:6px 6px 0 var(--line),-4px -4px 0 var(--line),4px -4px 0 var(--line),-4px 4px 0 var(--line),0 0 28px #ffd23f;
+  animation:lsPop .3s steps(3), lsWob .22s steps(2) .3s infinite}
+@keyframes lsPop{from{transform:scale(.2) rotate(-25deg)}to{transform:none}}
+@keyframes lsWob{0%{transform:rotate(-3deg) scale(1)}100%{transform:rotate(3deg) scale(1.07)}}
+.lifeswap .swapline{position:relative;display:flex;gap:64px;margin:26px 0 16px}
+.lifeswap .pc{flex:1 1 0;min-width:0;background:var(--panel);border:5px solid var(--line);box-shadow:6px 6px 0 rgba(0,0,0,.45);
+  padding:12px 6px;font-size:clamp(17px,3.4vw,23px);color:var(--ink);opacity:0}
+.lifeswap .pc b{font-weight:normal;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lifeswap .pc .pcn{font-family:"Press Start 2P",monospace;font-size:13px;margin-top:8px;display:block}
+@keyframes lsIn{to{opacity:1}}
+.lifeswap .pc.l{animation:lsIn .2s steps(2) .35s forwards, lsGoR .9s steps(7) .9s forwards}
+.lifeswap .pc.r{animation:lsIn .2s steps(2) .35s forwards, lsGoL .9s steps(7) .9s forwards}
+@keyframes lsGoR{to{transform:translateX(calc(100% + 64px))}}
+@keyframes lsGoL{to{transform:translateX(calc(-100% - 64px))}}
+.lifeswap .arrows{position:absolute;left:50%;top:50%;font-size:46px;text-shadow:3px 3px 0 var(--line);
+  animation:lsArrow .3s steps(2) infinite}
+@keyframes lsArrow{0%{transform:translate(-50%,-50%) scale(1)}100%{transform:translate(-50%,-50%) scale(1.35)}}
+.lifeswap .tagline{font-size:clamp(20px,4vw,30px);color:#fff;text-shadow:3px 3px 0 var(--line);opacity:0;animation:lsIn .2s steps(2) 1.9s forwards}
+.quake{animation:quake .12s steps(2) 12}
+@keyframes quake{0%{transform:translate(-6px,3px)}100%{transform:translate(6px,-3px)}}
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.01ms!important;animation-iteration-count:1!important}
+  .token,.token.fly{transition:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= SETUP ================= -->
+<section id="setup">
+  <div class="setup-inner">
+    <div class="title">
+      <div class="logo">SNAKE&amp;LADDER</div>
+      <div class="ko">3학년 역사 뱀사다리 퀴즈</div>
+      <div class="blink">INSERT COIN</div>
+    </div>
+
+    <div class="box setup-card">
+      <h2><span class="n">1P</span>게임 모드</h2>
+      <div class="modes">
+        <button class="mode on" data-mode="team" type="button">
+          <div class="ic">👥</div><b>함께 하기</b>
+          <span>태블릿 한 대로 2~6명이 번갈아 가며 대결해요.</span>
+        </button>
+        <button class="mode" data-mode="solo" type="button">
+          <div class="ic">🎮</div><b>개인 복습 모드</b>
+          <span>혼자 도전하고, 끝나면 틀린 문제를 다시 볼 수 있어요.</span>
+        </button>
+      </div>
+      <div id="teamOpts">
+        <div class="row" style="margin-top:16px">
+          <label class="lbl">인원 수</label>
+          <div id="teamCount" class="row" style="margin:0"></div>
+        </div>
+        <div class="names" id="names"></div>
+      </div>
+      <div id="soloOpts" class="hidden">
+        <div class="row" style="margin-top:16px">
+          <label class="lbl" for="soloName">이름</label>
+          <div class="names" style="margin:0;flex:1;max-width:260px">
+            <div class="nm"><span class="swatch" style="background:#ff5c5c">1</span><input id="soloName" maxlength="10" value="나"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="box setup-card">
+      <h2><span class="n">2P</span>게임 설정</h2>
+      <div class="row"><label class="lbl">보드 크기</label>
+        <button class="chip" data-size="30" type="button">짧게 · 30칸</button>
+        <button class="chip on" data-size="50" type="button">보통 · 50칸</button>
+        <button class="chip" data-size="100" type="button">길게 · 100칸</button>
+      </div>
+      <div class="row"><label class="lbl">퀴즈 규칙</label>
+        <button class="chip on" data-rule="event" type="button">사다리·뱀에서 퀴즈</button>
+        <button class="chip" data-rule="every" type="button">매 턴 퀴즈 후 주사위</button>
+      </div>
+      <p class="hint" id="ruleHint" style="margin:0 0 6px"></p>
+      <div class="row"><label class="lbl">제한 시간</label>
+        <button class="chip on" data-timer="0" type="button">없음</button>
+        <button class="chip" data-timer="20" type="button">20초</button>
+        <button class="chip" data-timer="30" type="button">30초</button>
+        <button class="chip" data-timer="60" type="button">60초</button>
+      </div>
+      <div class="row"><label class="lbl">도착 규칙</label>
+        <button class="chip on" data-exact="1" type="button">정확히 도착 (넘치면 튕김)</button>
+        <button class="chip" data-exact="0" type="button">넘어도 도착</button>
+      </div>
+      <div class="row"><label class="lbl">효과음</label>
+        <button class="chip on" data-sound="1" type="button">켜기</button>
+        <button class="chip" data-sound="0" type="button">끄기</button>
+      </div>
+    </div>
+
+    <div class="box setup-card">
+      <details id="qDetails">
+        <summary>📜 퀴즈 문제 입력 <span id="qCount" class="qstatus"></span></summary>
+        <p class="hint">한 줄에 한 문제씩, <b>|</b> 기호로 나눠 적어 주세요. 입력한 문제는 이 태블릿에 저장돼요. 문제는 섞여서 나오고, 다 쓰면 다시 섞어서 나와요.</p>
+<div class="fmt"><em>객관식</em>  문제 | 보기1 | 보기2 | 보기3 | 보기4 | 정답번호
+<em>OX</em>      문제 | O   (또는 X)
+<em>단답형</em>  문제 | 정답
+<em>해설</em>    맨 끝에  | 해설: 설명  을 붙이면 정답 확인 때 보여요
+<em>메모</em>    # 으로 시작하는 줄은 무시돼요</div>
+        <textarea id="qtext" spellcheck="false" aria-label="퀴즈 문제 입력"></textarea>
+        <div class="row">
+          <button class="btn green" id="qApply" type="button">문제 적용</button>
+          <button class="btn alt" id="qSample" type="button">기본 문제로 되돌리기</button>
+          <span id="qMsg" class="qstatus"></span>
+        </div>
+      </details>
+    </div>
+
+    <div class="start-wrap"><button class="btn big red" id="startBtn" type="button">▶ 게임 시작</button></div>
+  </div>
+</section>
+
+<!-- ================= GAME ================= -->
+<section id="game" class="hidden">
+  <div class="board-wrap">
+    <div class="board" id="board">
+      <div class="cells" id="cells"></div>
+      <svg class="overlay" id="overlay"></svg>
+      <div class="tokens" id="tokens"></div>
+    </div>
+  </div>
+  <aside class="side">
+    <div class="box turnbox">
+      <div class="lab" id="turnLab">TURN 1</div>
+      <div class="who" id="who"></div>
+      <div class="dice" id="dice" role="button" aria-label="주사위 굴리기" tabindex="0"></div>
+      <button class="btn big red" id="rollBtn" type="button">🎲 주사위 굴리기</button>
+    </div>
+    <div class="box players" id="players"></div>
+    <div class="box logbox" id="log" aria-live="polite"></div>
+    <details class="box legend-wrap" style="padding:8px 12px">
+      <summary>칸 설명</summary>
+      <div class="legend" id="legend" style="padding:8px 0 0"></div>
+    </details>
+    <div class="tools">
+      <button class="btn alt" id="soundBtn" type="button">🔊 소리</button>
+      <button class="btn alt" id="restartBtn" type="button">↺ 다시</button>
+      <button class="btn alt" id="homeBtn" type="button">⌂ 설정</button>
+    </div>
+  </aside>
+</section>
+
+<script>
+/* ===================== 데이터 ===================== */
+const COLORS=['#ff5c5c','#3d8bff','#f5b500','#1fbf63','#a35cff','#ff6fb5'];
+const ITEMS={
+  fwd2:{icon:'🚀',name:'앞으로 2칸',desc:'로켓 발사! 2칸 앞으로'},
+  back1:{icon:'🍌',name:'뒤로 1칸',desc:'바나나 껍질에 미끄러져 1칸 뒤로'},
+  skip:{icon:'💤',name:'한 턴 쉬기',desc:'졸음이 쏟아져 다음 턴은 쉬어요'},
+  again:{icon:'⭐',name:'한 번 더',desc:'별을 먹었다! 주사위 한 번 더'},
+  swap:{icon:'🎰',name:'인생역전',desc:'선두와 자리를 통째로 맞바꿔요'},
+  shield:{icon:'🛡️',name:'방패',desc:'다음 뱀 한 번을 막아 줘요'},
+  box:{icon:'🎁',name:'랜덤 박스',desc:'무엇이 나올지 몰라요'}
+};
+const BOX=[
+  {icon:'🚀',name:'앞으로 3칸!',act:'fwd',n:3},
+  {icon:'🌀',name:'순간이동! 1~4칸 앞으로',act:'warp'},
+  {icon:'💣',name:'폭탄! 뒤로 2칸',act:'back',n:2},
+  {icon:'💤',name:'꽝… 다음 턴 쉬기',act:'skip'},
+  {icon:'⭐',name:'주사위 한 번 더!',act:'again'},
+  {icon:'🛡️',name:'방패 획득!',act:'shield'}
+];
+const PRESETS={
+  30:{cols:6,rows:5,
+    ladders:{3:11,8:19,15:24},
+    snakes:{17:6,22:13,28:20},
+    items:{5:'fwd2',10:'back1',14:'skip',18:'box',21:'again',26:'swap'},
+    quiz:[7,23]},
+  50:{cols:10,rows:5,
+    ladders:{4:14,9:31,21:42,28:36},
+    snakes:{17:7,34:13,39:22,48:30},
+    items:{6:'fwd2',11:'back1',19:'skip',24:'box',26:'again',33:'swap',38:'shield',41:'box',45:'back1'},
+    quiz:[16,29,44]},
+  100:{cols:10,rows:10,
+    ladders:{4:25,13:46,33:49,42:63,50:69,62:81,74:92},
+    snakes:{27:5,40:3,43:18,54:31,66:45,76:58,89:53,95:75,99:41},
+    items:{7:'fwd2',10:'again',16:'back1',22:'box',29:'skip',36:'swap',48:'shield',57:'fwd2',60:'box',71:'back1',79:'skip',84:'again',87:'box',94:'swap',97:'back1'},
+    quiz:[12,38,55,68,83,91]}
+};
+const SAMPLE=`# ═══ Ⅰ-1. 선사 문화 ═══
+뗀석기를 사용하고 동굴이나 강가의 막집에서 살며 이동 생활을 한 시대는? | 구석기 시대 | 신석기 시대 | 청동기 시대 | 철기 시대 | 1
+신석기 시대에 시작되어 사람들이 한곳에 모여 정착 생활을 하게 만든 것은? | 농경과 목축 | 철제 무기 사용 | 벼농사의 전국 확대 | 청동 방울 제작 | 1
+신석기 시대에 식량을 저장하고 조리하는 데 사용한 대표적인 토기는? | 빗살무늬 토기
+구석기와 신석기 시대는 빈부 차이나 계급이 없는 평등한 사회였다. | O
+청동기 시대의 대표적인 유물로, 우리 민족의 독자적인 청동기 문화권을 보여 주는 검은? | 비파형 동검
+청동기 시대에도 농기구는 여전히 돌과 나무로 만들었다. | O | 해설: 청동은 귀하고 무른 재료여서 주로 지배자의 무기나 제사 도구에 쓰였다.
+청동기 시대에 생산력이 늘어나면서 나타난 사회 변화로 알맞은 것은? | 빈부 차이와 계급이 생겨났다 | 모두가 평등해졌다 | 사람들이 다시 이동 생활을 하였다 | 농사를 짓지 않게 되었다 | 1
+지배자(군장)가 등장하였음을 알려 주는 청동기 시대의 대표적인 무덤은? | 고인돌
+
+# ═══ Ⅰ-2. 고조선과 여러 나라 ═══
+우리 역사 최초의 국가는? | 고조선
+'단군왕검'이라는 이름에서 알 수 있는 고조선 사회의 특징은? | 제사장과 정치 지배자를 겸한 제정일치 사회 | 제사와 정치가 분리된 사회 | 신분이 없는 평등 사회 | 여성이 다스리던 사회 | 1
+고조선의 8조법 중 "남의 물건을 훔친 자는 노비로 삼는다"에서 알 수 있는 것은? | 사유 재산이 있었고 신분제가 존재하였다 | 농경을 하지 않았다 | 화폐가 없었다 | 전쟁이 없었다 | 1
+기원전 2세기경 중국에서 이주해 와 준왕을 몰아내고 고조선의 왕이 된 인물은? | 위만
+고조선은 중국 ( )의 침략과 지배층의 분열로 멸망하였다(기원전 108). 빈칸에 들어갈 나라는? | 한
+마가, 우가, 저가, 구가 등의 관리가 사출도를 다스린 나라는? | 부여 | 고구려 | 옥저 | 동예 | 1
+부여의 제천 행사 이름은? | 영고
+고구려의 제천 행사는 동맹이고, 혼인 풍습은 서옥제였다. | O
+가족 공동 무덤과 민며느리제 풍습이 있었던 나라는? | 옥저
+다른 부족의 영역을 침범하면 노비나 소, 말로 배상하게 한 동예의 풍습은? | 책화
+삼한에서 하늘에 제사를 지내는 일을 맡았던 제사장은? | 천군 | 진왕 | 대가 | 거서간 | 1
+삼한의 신성 지역으로, 죄인이 도망쳐 들어가도 잡아가지 못했던 곳은? | 소도
+
+# ═══ Ⅰ-3. 삼국과 가야 ═══
+불교를 수용하고 태학을 설립하였으며 율령을 반포하여 고구려의 체제를 정비한 왕은? | 소수림왕 | 미천왕 | 광개토 대왕 | 장수왕 | 1
+'영락'이라는 연호를 사용하고 신라를 도와 왜를 물리친 고구려의 왕은? | 광개토 대왕
+평양으로 천도하고 백제의 수도 한성을 함락하여 한강 유역 전체를 차지한 고구려 왕은? | 장수왕
+4세기에 마한을 복속하고 고구려 고국원왕을 전사시킨 백제의 전성기 왕은? | 근초고왕
+고구려의 공격으로 한강 유역을 잃고 웅진(공주)으로 천도한 때는 백제 개로왕 시기이다. | O | 해설: 475년 한성이 함락되고 웅진으로 도읍을 옮겼다.
+사비(부여)로 천도하고 국호를 '남부여'로 바꾸었으나 관산성 전투에서 전사한 백제 왕은? | 성왕
+나라 이름을 '신라'로 정하고 '왕'이라는 칭호를 처음 사용한 신라의 왕은? | 지증왕 | 법흥왕 | 진흥왕 | 내물왕 | 1
+율령을 반포하고 불교를 공인하였으며 금관가야를 흡수한 신라의 왕은? | 법흥왕
+한강 유역을 차지하고 대가야를 정복하였으며 화랑도를 조직한 신라의 왕은? | 진흥왕
+전기 가야 연맹을 주도한 김해의 나라는? | 금관가야
+가야가 중앙 집권 국가로 나아가지 못하고 머무른 단계는? | 연맹 왕국
+고구려 고분 중 돌로 방을 만들고 천장과 벽에 사신도 등의 벽화를 그린 무덤은? | 굴식 돌방무덤
+신라의 돌무지덧널무덤은 도굴이 어려워 많은 유물이 출토되었다. | O
+신분에 따라 옷의 색과 집의 크기까지 제한한 신라의 신분 제도는? | 골품제
+
+# ═══ Ⅱ-1. 수·당과의 전쟁, 삼국 통일 ═══
+수 양제의 대군을 살수에서 크게 물리친 고구려의 장수는? | 을지문덕
+당 태종의 침입을 물리친 645년의 전투는? | 안시성 전투 | 살수 대첩 | 황산벌 전투 | 기벌포 전투 | 1
+정변을 일으켜 대막리지가 되었고, 당이 이를 구실로 고구려를 침략하게 된 인물은? | 연개소문
+나당 연합을 맺으면서 신라가 당과 약속한 내용으로 알맞은 것은? | 대동강 이남의 백제 땅을 신라가 차지한다 | 고구려 땅 전부를 신라가 차지한다 | 요동을 신라가 차지한다 | 신라가 당에 복속된다 | 1
+황산벌에서 김유신의 군대에 맞서 싸운 백제의 장수는? | 계백
+신라가 당의 군대를 몰아내고 삼국 통일을 완수한 두 전투는? | 매소성 전투와 기벌포 전투 | 살수 대첩과 안시성 전투 | 관산성 전투와 황산벌 전투 | 처인성 전투와 충주성 전투 | 1
+신라의 삼국 통일은 676년에 완수되었다. | O
+백제의 부흥 운동을 이끈 인물로 알맞은 것은? | 복신과 흑치상지 | 검모잠과 고연무 | 견훤과 궁예 | 계백과 김유신 | 1 | 해설: 고구려 부흥 운동은 검모잠, 고연무 등이 이끌었다.
+
+# ═══ Ⅱ-2. 통일 신라와 발해 ═══
+고구려 유민과 말갈족을 이끌고 동모산에서 발해를 건국한 인물은? | 대조영
+당으로부터 '해동성국'이라 불리며 최대 영토를 확보한 발해의 왕은? | 선왕 | 무왕 | 문왕 | 대조영 | 1
+발해가 고구려를 계승하였음을 보여 주는 근거로 알맞은 것은? | 일본에 보낸 국서에서 고구려를 계승하였다고 밝힘 | 당의 연호를 그대로 사용함 | 신라와 같은 골품제를 운영함 | 수도를 평양에 둠 | 1
+발해의 지방 행정 조직은? | 5경 15부 62주 | 9주 5소경 | 5도 양계 | 8도 | 1
+발해는 독자적인 연호를 사용하여 당과 대등한 나라임을 드러냈다. | O
+김흠돌의 난을 진압하고 진골 귀족을 제압하여 왕권을 강화한 신라의 왕은? | 신문왕
+신문왕의 토지 제도 개혁으로 알맞은 것은? | 관료전을 지급하고 녹읍을 폐지함 | 녹읍을 지급하고 관료전을 폐지함 | 정전을 귀족에게 지급함 | 토지 제도를 없앰 | 1 | 해설: 녹읍은 조세뿐 아니라 노동력까지 징발할 수 있어 귀족의 경제 기반이었다.
+신문왕이 설치한 국립 교육 기관은? | 국학
+9서당에 고구려인, 백제인, 말갈인까지 포함한 데에서 알 수 있는 통일 신라의 정책 방향은? | 민족 통합을 추구하였다 | 신라인만 우대하였다 | 군대를 줄이려 하였다 | 당과 연합하려 하였다 | 1
+원성왕이 국학 학생의 유교 경전 이해 수준을 평가하여 관리 등용에 참고한 제도는? | 독서삼품과
+아미타 신앙을 전파하여 불교 대중화에 기여한 통일 신라의 승려는? | 원효
+'하나가 전체요 전체가 하나'라는 화엄 사상을 펴고 영주 부석사를 세운 승려는? | 의상
+장보고가 해상 무역의 거점으로 삼은 곳은? | 청해진
+
+# ═══ Ⅱ-3. 신라 말과 후삼국 ═══
+진성 여왕 때 가혹한 수취에 반발하여 일어난 대표적인 농민 봉기는? | 원종과 애노의 난
+신라 말 지방에서 스스로 성주나 장군을 칭하며 등장한 새로운 세력은? | 호족
+6두품이 아무리 능력이 뛰어나도 고위 관직에 오를 수 없게 만든 제도는? | 골품제
+신라 말에 유행한 불교 종파로, 깨달음을 강조하여 호족과 백성의 지지를 받은 것은? | 선종 | 교종 | 도교 | 성리학 | 1
+도선이 보급하였으며 경주 중심의 인식에서 벗어나 지방의 중요성을 강조한 사상은? | 풍수지리설
+완산주(전주)에서 후백제를 세운 인물은? | 견훤
+송악(개성)에서 후고구려를 세운 인물은? | 궁예
+
+# ═══ Ⅲ-1. 고려의 성립과 통치 체제 ═══
+궁예를 몰아내고 고려를 세운 인물은? | 왕건
+태조 왕건의 호족 정책으로 알맞은 것은? | 사심관 제도와 기인 제도 | 노비안검법 | 과거제 | 12목 설치 | 1
+광종이 호족의 세력을 약화시키기 위해 불법으로 거느리던 노비를 양인으로 되돌린 법은? | 노비안검법
+광종이 처음 실시하여 왕에게 충성할 인재를 뽑은 관리 선발 제도는? | 과거제
+최승로의 시무 28조를 받아들여 유교를 통치 이념으로 삼고 12목에 지방관을 보낸 왕은? | 성종
+고려의 중앙 정치 기구 중 관리를 감찰하는 일을 맡은 곳은? | 어사대 | 삼사 | 이부 | 예부 | 1
+고려의 지방 행정 구역 중 지방관이 파견되지 않은 군현을 무엇이라 하는가? | 속현
+향, 부곡, 소에 사는 사람들은 일반 군현에 사는 양인보다 많은 차별을 받았다. | O
+왕족이나 공신, 고위 관리의 자손을 시험 없이 관리로 임명한 제도는? | 음서
+음서의 혜택에 친손과 외손의 구분이 없었던 데에서 알 수 있는 고려 사회의 특징은? | 친가와 외가를 비슷하게 대우하였다 | 부계 혈통만 중시하였다 | 여성은 가족으로 인정받지 못하였다 | 신분 이동이 자유로웠다 | 1
+
+# ═══ Ⅲ-2. 문벌 사회의 동요와 무신 정권 ═══
+경원 이씨 출신의 대표적인 문벌로, 왕실과 거듭 혼인하며 권력을 잡고 난을 일으킨 인물은? | 이자겸
+묘청 등 서경 세력이 서경 천도를 주장하며 내세운 사상은? | 풍수지리설 | 유교 사상 | 성리학 | 도교 | 1
+서경 천도 운동에 반대하고 묘청의 난을 진압한 개경 세력의 중심 인물은? | 김부식
+무신 정변의 배경은 무신과 하급 군인에 대한 지속적인 차별이었다. | O
+무신 정변 직후 무신들이 권력을 장악하는 중심이 된 회의 기구는? | 중방
+최충헌이 설치하여 국가의 중요 정책을 결정한 기구는? | 교정도감
+최우가 인사 행정을 장악하기 위해 자기 집에 설치한 기구는? | 정방
+1176년 공주 명학소에서 일어난 특수 행정 구역민의 봉기는? | 망이와 망소이의 난
+사노비 만적이 일으킨 봉기는 신분적 차별을 극복하려는 움직임을 보여 준다. | O
+무신 정권 시기에 천민 출신 이의민이 최고 권력자가 된 일이 보여 주는 것은? | 기존의 신분 질서가 흔들렸다 | 신분 질서가 더 엄격해졌다 | 과거제가 강화되었다 | 문벌이 더 강해졌다 | 1
+
+# ═══ Ⅲ-3. 고려의 대외 관계 ═══
+거란의 1차 침입 때 외교 담판으로 강동 6주를 확보한 인물은? | 서희
+거란의 3차 침입을 귀주에서 크게 물리친 인물은? | 강감찬
+거란의 침입 이후 고려가 북방 민족의 침입에 대비하여 쌓은 것은? | 천리장성
+윤관이 여진을 정벌하기 위해 건의하여 설치한 특수 부대는? | 별무반
+금이 군신 관계를 요구하자 이를 받아들이자고 주장하여 관철시킨 인물은? | 이자겸
+몽골의 사신 저고여가 피살된 사건을 계기로 몽골이 고려를 침입하였다. | O
+몽골에 맞서 싸우기 위해 최씨 무신 정권이 수도를 옮긴 곳은? | 강화도
+처인성에서 몽골 장수 살리타를 사살한 인물은? | 김윤후
+초조대장경이 불타자 부처의 힘으로 몽골의 침입을 막기 위해 새로 만든 것은? | 팔만대장경
+몽골과의 강화에 반대하여 강화도에서 진도, 제주도로 옮겨 가며 항쟁한 부대는? | 삼별초
+송과 일본은 물론 이슬람 상인까지 드나들었던 고려의 국제 무역항은? | 벽란도
+
+# ═══ Ⅲ-4. 원 간섭기와 공민왕 ═══
+원이 일본 정벌을 위해 설치하였다가 전쟁 후에도 유지하며 고려의 내정을 간섭한 기구는? | 정동행성
+원 간섭기에 원의 세력을 배경으로 성장한 새로운 지배 세력은? | 권문세족
+원 간섭기 관제 격하의 사례로 알맞은 것은? | 왕의 호칭에 '충'자를 붙임 | 왕을 황제라 부름 | 태자를 세자보다 높임 | 왕이 스스로 '짐'이라 칭함 | 1
+원 간섭기에 고려에는 몽골 풍습이, 몽골에는 고려 풍습이 유행하였다. | O | 해설: 각각 몽골풍, 고려양이라고 한다.
+공민왕이 쌍성총관부를 공격하여 되찾은 지역은? | 철령 이북 | 강동 6주 | 동북 9성 | 요동 | 1
+공민왕이 신돈을 등용하여 설치한 기구로, 권문세족이 빼앗은 토지를 원래 주인에게 돌려준 곳은? | 전민변정도감
+공민왕이 국왕의 인사권을 되찾기 위해 폐지한 기구는? | 정방
+공민왕 때 성균관 정비와 과거제 개혁을 통해 성장하였고 성리학을 사상적 기반으로 삼은 세력은? | 신진 사대부
+14세기 말 홍건적과 왜구를 물리치며 백성의 신망을 얻어 성장한 대표적인 두 인물은? | 최영과 이성계 | 정몽주와 정도전 | 묘청과 김부식 | 신돈과 공민왕 | 1
+
+# ═══ Ⅲ-5. 고려의 생활과 문화 ═══
+고려 시대에는 여성도 호주가 될 수 있었다. | O
+고려 시대에는 재산을 상속할 때 아들이 딸보다 더 많은 몫을 받는 것이 일반적이었다. | X | 해설: 아들과 딸, 태어난 순서에 상관없이 똑같이 나누어 받았다.
+고려 시대의 일반적인 혼인 형태는? | 일부일처제 | 일부다처제 | 처첩제 | 데릴사위만 가능 | 1
+김부식이 쓴 역사서로, 설화와 신화를 싣지 않은 책은? | 삼국사기
+일연이 쓴 역사서로, 민간에 전하는 전설까지 수록한 책은? | 삼국유사
+현존하는 세계에서 가장 오래된 금속 활자본은? | 직지심체요절
+성리학을 고려에 처음 소개한 인물은? | 안향
+
+# ═══ Ⅳ-1. 조선의 건국과 기틀 확립 ═══
+1388년 이성계가 요동 정벌 중 군대를 돌린 곳은? | 위화도
+4불가론은 이성계가 요동 정벌에 반대하며 내세운 주장이다. | O
+1391년 전현직 관리에게 경기 지역 토지의 수조권을 나누어 준 제도는? | 과전법
+신진 사대부 가운데 고려 왕조를 유지하려 한 온건파의 대표 인물은? | 정몽주 | 정도전 | 이성계 | 최영 | 1
+'조선'이라는 국호에 담긴 뜻으로 알맞은 것은? | 단군의 자손임을 강조하고 고조선을 계승한다는 의미 | 고구려를 계승한다는 의미 | 신라를 계승한다는 의미 | 명을 섬긴다는 의미 | 1
+1394년 조선이 개경에서 수도를 옮긴 곳은? | 한양
+조선이 국가 통치 이념으로 삼은 사상은? | 성리학
+태종이 국가 재정을 확충하기 위해 인구를 파악하려고 실시한 제도는? | 호패법
+세종이 학문과 정책을 연구하기 위해 설치한 기관은? | 집현전
+세조가 편찬을 시작하고 성종이 완성한 조선의 기본 법전은? | 경국대전
+
+# ═══ Ⅳ-2. 사대교린의 외교 ═══
+명에는 사대하고 여진과 일본에는 교린하는 조선의 외교 정책을 무엇이라 하는가? | 사대교린
+여진에 대한 회유책으로 국경 지역에 설치하여 교역하게 한 곳은? | 무역소
+세종 때 이종무가 왜구의 근거지로 보고 정벌한 섬은? | 쓰시마섬
+조선은 류큐, 시암, 자와 등 동남아시아 여러 나라와도 교역하였다. | O
+
+# ═══ Ⅳ-3. 사림의 성장과 사화 ═══
+사림은 성종 때 중앙 정계에 진출하여 주로 3사의 언관직에서 활동하였다. | O
+김일손이 사초에 김종직의 조의제문을 실은 것이 원인이 되어 일어난 사화는? | 무오사화
+조광조의 급진적인 개혁에 훈구 세력이 반발하여 일어난 사화는? | 기묘사화
+덕망 높은 유학자에게 제사를 지내고 지방 양반의 자제를 교육한 사림의 사설 교육 기관은? | 서원
+상부상조의 전통에 유교 윤리를 더한 향촌 자치 규약으로, 사림이 향촌을 주도하는 기반이 된 것은? | 향약
+선조 때 사림이 동인과 서인으로 나뉘어 붕당을 형성하게 된 계기가 된 관직은? | 이조 전랑
+
+# ═══ Ⅳ-4. 민족 문화의 발달 ═══
+세종이 창제한 '백성을 가르치는 바른 소리'라는 뜻의 문자는? | 훈민정음
+훈민정음으로 지어 조선 건국의 정당성을 강조한 작품은? | 용비어천가
+삼강행실도는 충신, 효자, 열녀의 모범 사례를 실어 백성에게 유교 윤리를 보급하였다. | O
+우리나라 풍토에 맞는 농사 방법을 정리한 세종 때의 농서는? | 농사직설
+한양을 기준으로 하여 만든 조선의 역법서는? | 칠정산
+동양에서 현존하는 가장 오래된 세계 지도는? | 혼일강리역대국도지도
+강우량을 재기 위해 만든 조선의 과학 기구는? | 측우기
+우리나라에서 자라는 약재를 활용하는 방법을 정리한 의학서는? | 향약집성방
+
+# ═══ Ⅳ-5. 왜란 이후와 호란 ═══
+광해군이 명과 후금 사이에서 어느 한쪽에 치우치지 않고 펼친 외교는? | 중립 외교
+인조반정은 광해군의 중립 외교와 폐모살제에 반발한 서인 세력이 일으켰다. | O
+인조 정권의 친명배금 정책 등을 배경으로 1627년에 일어난 전쟁은? | 정묘호란 | 병자호란 | 임진왜란 | 나당 전쟁 | 1
+병자호란 때 인조가 피신하여 45일간 머문 곳은? | 남한산성
+병자호란의 결과 인조가 청 태종에게 항복한 곳은? | 삼전도
+병자호란 직전 청과 싸우자고 주장한 입장을 무엇이라 하는가? | 주전론 | 해설: 청과 화친하자는 입장은 주화론이다.
+청을 정벌하여 치욕을 갚고 명에 대한 의리를 지키자는 주장은? | 북벌론 | 북학론 | 중립 외교 | 사대교린 | 1
+청의 발달된 문물을 받아들이자는 주장을 무엇이라 하는가? | 북학론`;
+
+/* ===================== 저장 ===================== */
+const store={
+  get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+};
+
+/* ===================== 설정 화면 ===================== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cfg=Object.assign({mode:'team',teams:4,names:[],size:50,rule:'event',timer:0,exact:1,sound:1,solo:'나'},store.get('sl_cfg',{}));
+let QUESTIONS=[];
+
+function renderTeamCount(){
+  const w=$('#teamCount');w.innerHTML='';
+  for(let i=2;i<=6;i++){
+    const b=document.createElement('button');b.type='button';b.className='chip'+(cfg.teams===i?' on':'');b.textContent=i+'명';
+    b.onclick=()=>{cfg.teams=i;renderTeamCount();renderNames();};w.appendChild(b);
+  }
+}
+function renderNames(){
+  const w=$('#names');w.innerHTML='';
+  for(let i=0;i<cfg.teams;i++){
+    const d=document.createElement('div');d.className='nm';
+    d.innerHTML=`<span class="swatch" style="background:${COLORS[i]}">${i+1}</span><input maxlength="10" aria-label="${i+1}번 참가자 이름" value="${esc(cfg.names[i]||((i+1)+'번'))}">`;
+    d.querySelector('input').oninput=e=>{cfg.names[i]=e.target.value};
+    w.appendChild(d);
+  }
+}
+function syncChips(){
+  document.querySelectorAll('.mode').forEach(b=>b.classList.toggle('on',b.dataset.mode===cfg.mode));
+  $('#teamOpts').classList.toggle('hidden',cfg.mode!=='team');
+  $('#soloOpts').classList.toggle('hidden',cfg.mode!=='solo');
+  [['size','size'],['rule','rule'],['timer','timer'],['exact','exact'],['sound','sound']].forEach(([attr,key])=>{
+    document.querySelectorAll(`[data-${attr}]`).forEach(b=>b.classList.toggle('on',String(cfg[key])===b.dataset[attr]));
+  });
+  $('#ruleHint').textContent=cfg.rule==='event'
+    ?'사다리 칸: 맞히면 올라가요. 뱀 칸: 맞히면 피해요. ❓칸: 맞히면 주사위 한 번 더.'
+    :'매 턴 문제를 먼저 풀고, 맞혀야 주사위를 굴려요. 사다리·뱀은 자동으로 적용돼요.';
+}
+document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{cfg.mode=b.dataset.mode;syncChips()});
+document.querySelectorAll('[data-size]').forEach(b=>b.onclick=()=>{cfg.size=+b.dataset.size;syncChips()});
+document.querySelectorAll('[data-rule]').forEach(b=>b.onclick=()=>{cfg.rule=b.dataset.rule;syncChips()});
+document.querySelectorAll('[data-timer]').forEach(b=>b.onclick=()=>{cfg.timer=+b.dataset.timer;syncChips()});
+document.querySelectorAll('[data-exact]').forEach(b=>b.onclick=()=>{cfg.exact=+b.dataset.exact;syncChips()});
+document.querySelectorAll('[data-sound]').forEach(b=>b.onclick=()=>{cfg.sound=+b.dataset.sound;syncChips()});
+$('#soloName').value=cfg.solo;$('#soloName').oninput=e=>cfg.solo=e.target.value;
+
+function parseQ(text){
+  const out=[],errs=[];
+  text.split(/\r?\n/).forEach((raw,i)=>{
+    const line=raw.trim(); if(!line||line.startsWith('#'))return;
+    const parts=line.split('|').map(s=>s.trim());
+    let exp='';
+    if(parts.length>1&&/^해설\s*[:：]/.test(parts[parts.length-1])) exp=parts.pop().replace(/^해설\s*[:：]\s*/,'');
+    if(!parts[0]){errs.push(i+1);return}
+    if(parts.length===2&&parts[1]){
+      const a=parts[1].toUpperCase();
+      if(['O','X','○','×','Ｏ','Ｘ'].includes(a)) out.push({type:'ox',q:parts[0],a:(a==='O'||a==='○'||a==='Ｏ')?'O':'X',exp});
+      else out.push({type:'short',q:parts[0],a:parts[1],exp});
+    }else if(parts.length>=4){
+      const ans=parseInt(parts[parts.length-1],10), opts=parts.slice(1,-1);
+      if(ans>=1&&ans<=opts.length&&opts.every(o=>o)) out.push({type:'mc',q:parts[0],opts,a:ans-1,exp});
+      else errs.push(i+1);
+    }else errs.push(i+1);
+  });
+  return {out,errs};
+}
+function applyQ(showMsg){
+  const {out,errs}=parseQ($('#qtext').value);
+  const msg=$('#qMsg');
+  if(!out.length){ if(showMsg){msg.className='qstatus err';msg.textContent='읽을 수 있는 문제가 없어요. 형식을 확인해 주세요.'} return false }
+  QUESTIONS=out; store.set('sl_q_g3',$('#qtext').value);
+  $('#qCount').textContent=`· ${out.length}문제`;
+  if(showMsg){
+    msg.className='qstatus '+(errs.length?'err':'ok');
+    msg.textContent=errs.length?`${out.length}문제 적용 · ${errs.join(', ')}번째 줄은 형식이 맞지 않아 뺐어요`:`${out.length}문제 적용 완료`;
+  }
+  return true;
+}
+$('#qtext').value=store.get('sl_q_g3',SAMPLE);
+$('#qApply').onclick=()=>applyQ(true);
+$('#qSample').onclick=async()=>{if(await askConfirm('문제 되돌리기','입력한 문제를 지우고 기본 문제(3학년 1년 과정)로 되돌릴까요?','되돌리기')){$('#qtext').value=SAMPLE;applyQ(true)}};
+renderTeamCount();renderNames();syncChips();applyQ(false);
+
+/* ===================== 사운드 ===================== */
+let AC=null;
+function beep(f=440,d=.08,type='square',vol=.06,delay=0){
+  if(!S.sound)return;
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();
+    o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02);
+  }catch(e){}
+}
+const SFX={
+  step:()=>beep(660,.05),
+  good:()=>[523,659,784,1047].forEach((f,i)=>beep(f,.1,'square',.06,i*.08)),
+  bad:()=>[330,262,196].forEach((f,i)=>beep(f,.15,'sawtooth',.05,i*.12)),
+  up:()=>[392,523,659,784,988].forEach((f,i)=>beep(f,.07,'square',.05,i*.06)),
+  down:()=>[880,740,587,440,330,220].forEach((f,i)=>beep(f,.08,'triangle',.08,i*.07)),
+  item:()=>[988,1319].forEach((f,i)=>beep(f,.09,'square',.06,i*.09)),
+  win:()=>[523,523,523,659,784,659,784,1047].forEach((f,i)=>beep(f,.14,'square',.06,i*.13)),
+  jackpot:()=>{[660,990,660,990,660,990].forEach((f,i)=>beep(f,.11,'square',.06,i*.13));[196,262,330,392,523,659,784,1047,1319].forEach((f,i)=>beep(f,.09,'square',.05,.95+i*.09))},
+  dice:()=>beep(200+Math.random()*300,.03,'square',.04)
+};
+
+/* ===================== 게임 상태 ===================== */
+let S={}, P=null, qPool=[];
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const last=()=>P.cols*P.rows;
+const cur=()=>S.players[S.idx];
+
+function startGame(){
+  if(!applyQ(false)){ $('#qDetails').open=true; applyQ(true); return }
+  store.set('sl_cfg',cfg);
+  P=PRESETS[cfg.size];
+  const names=cfg.mode==='solo'?[cfg.solo||'나']:Array.from({length:cfg.teams},(_,i)=>cfg.names[i]||((i+1)+'번'));
+  S={mode:cfg.mode,rule:cfg.rule,timer:cfg.timer,exact:!!cfg.exact,sound:!!cfg.sound,
+     idx:0,turn:1,busy:false,over:false,wrong:[],log:[],
+     players:names.map((n,i)=>({name:n,color:COLORS[i],num:i+1,pos:1,skip:false,shield:0,correct:0,total:0}))};
+  qPool=[];
+  $('#setup').classList.add('hidden');$('#game').classList.remove('hidden');
+  buildBoard();renderAll();setDice(1);
+  addLog(S.mode==='solo'?`${S.players[0].name}의 복습 게임 시작!`:`${S.players.length}명 대결 시작!`);
+  updateSoundBtn();
+}
+$('#startBtn').onclick=()=>{beep(880,.1);startGame()};
+
+/* ===================== 보드 ===================== */
+function cellRC(n){const i=n-1,r=Math.floor(i/P.cols);return {r,c:r%2===0?i%P.cols:P.cols-1-(i%P.cols)}}
+function center(n){const {r,c}=cellRC(n);return {x:(c+.5)*100,y:(P.rows-r-.5)*100}}
+function buildBoard(){
+  const b=$('#board');b.style.setProperty('--ar',P.cols/P.rows);b.style.setProperty('--cols',P.cols);
+  const cells=$('#cells');cells.style.gridTemplateColumns=`repeat(${P.cols},1fr)`;cells.style.gridTemplateRows=`repeat(${P.rows},1fr)`;
+  cells.innerHTML='';
+  for(let n=1;n<=last();n++){
+    const {r,c}=cellRC(n),d=document.createElement('div');
+    d.className='cell '+((r+c)%2?'b':'a');d.style.gridRow=P.rows-r;d.style.gridColumn=c+1;
+    let ic='';
+    if(n===last()){d.classList.add('goal');ic='<span class="ic">GOAL</span>'}
+    else if(n===1){d.classList.add('start');ic='<span class="ic">START</span>'}
+    else if(P.items[n]){d.classList.add('item');ic=`<span class="ic">${ITEMS[P.items[n]].icon}</span>`}
+    else if(P.quiz.includes(n)){d.classList.add('q');ic='<span class="qm">?</span>'}
+    d.innerHTML=`<span class="num">${n}</span>${ic}`;
+    cells.appendChild(d);
+  }
+  drawOverlay();
+  const lg=[['🪜','사다리 (퀴즈 맞히면 올라감)'],['🐍','뱀 (퀴즈 맞히면 피함)'],['❓','보너스 퀴즈'],...Object.values(ITEMS).map(it=>[it.icon,it.name])];
+  $('#legend').innerHTML=lg.map(([i,t])=>`<div>${i} ${t}</div>`).join('');
+}
+function drawOverlay(){
+  const W=P.cols*100,H=P.rows*100,svg=$('#overlay');
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  let out='';
+  // 사다리
+  for(const [a,b] of Object.entries(P.ladders)){
+    const s=center(+a),e=center(b),dx=e.x-s.x,dy=e.y-s.y,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,nx=-uy,ny=ux,w=17;
+    const sx=s.x+ux*18,sy=s.y+uy*18,ex=e.x-ux*18,ey=e.y-uy*18;
+    const rail=(o,col,sw)=>`<line x1="${sx+nx*o}" y1="${sy+ny*o}" x2="${ex+nx*o}" y2="${ey+ny*o}" stroke="${col}" stroke-width="${sw}" stroke-linecap="square"/>`;
+    let rungs='';const cnt=Math.max(2,Math.floor((L-36)/38));
+    for(let k=1;k<=cnt;k++){const t=k/(cnt+1),px=sx+(ex-sx)*t,py=sy+(ey-sy)*t;
+      rungs+=`<line x1="${px-nx*w}" y1="${py-ny*w}" x2="${px+nx*w}" y2="${py+ny*w}" stroke="#1a1530" stroke-width="10"/><line x1="${px-nx*w}" y1="${py-ny*w}" x2="${px+nx*w}" y2="${py+ny*w}" stroke="#e39a3b" stroke-width="5"/>`}
+    out+=`<g opacity=".95">${rail(-w,'#1a1530',11)}${rail(w,'#1a1530',11)}${rungs}${rail(-w,'#b8661f',6)}${rail(w,'#b8661f',6)}</g>`;
+  }
+  // 뱀
+  const SC=['#3cc46a','#9b5cff','#ff5c8a','#1fb3c9','#ff9d2e'];
+  Object.entries(P.snakes).forEach(([a,b],i)=>{
+    const h=center(+a),t=center(b),dx=t.x-h.x,dy=t.y-h.y,L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L;
+    const waves=Math.max(1.5,L/110),amp=Math.min(26,L*.1);let d='';
+    for(let k=0;k<=40;k++){const s=k/40,off=Math.sin(s*Math.PI*waves)*amp*(1-s*.4);
+      d+=(k?'L':'M')+(h.x+dx*s+nx*off).toFixed(1)+' '+(h.y+dy*s+ny*off).toFixed(1)}
+    const c=SC[i%SC.length];
+    out+=`<g><path d="${d}" fill="none" stroke="#1a1530" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="${d}" fill="none" stroke="${c}" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="${d}" fill="none" stroke="#1a1530" stroke-width="13" stroke-dasharray="4 14" opacity=".35"/>
+      <rect x="${h.x-19}" y="${h.y-17}" width="38" height="34" fill="${c}" stroke="#1a1530" stroke-width="5"/>
+      <rect x="${h.x-11}" y="${h.y-8}" width="8" height="8" fill="#fff"/><rect x="${h.x+3}" y="${h.y-8}" width="8" height="8" fill="#fff"/>
+      <rect x="${h.x-8}" y="${h.y-6}" width="4" height="4" fill="#000"/><rect x="${h.x+6}" y="${h.y-6}" width="4" height="4" fill="#000"/>
+      <rect x="${h.x-2}" y="${h.y+15}" width="4" height="10" fill="#e2412f"/></g>`;
+  });
+  svg.innerHTML=out;
+}
+function renderTokens(){
+  const layer=$('#tokens'),groups={};
+  S.players.forEach((p,i)=>{(groups[p.pos]=groups[p.pos]||[]).push(i)});
+  S.players.forEach((p,i)=>{
+    let el=layer.querySelector(`[data-p="${i}"]`);
+    if(!el){el=document.createElement('div');el.className='token';el.dataset.p=i;el.style.background=p.color;el.textContent=p.num;layer.appendChild(el)}
+    const g=groups[p.pos],k=g.indexOf(i),m=g.length,{r,c}=cellRC(p.pos);
+    const cw=100/P.cols,ch=100/P.rows;
+    const ox=m>1?((k%2)-.5)*cw*.42:0, rowsN=Math.ceil(m/2), oy=m>1?(Math.floor(k/2)-(rowsN-1)/2)*ch*.36:0;
+    el.style.left=((c+.5)*cw+ox)+'%';el.style.top=((P.rows-r-.5)*ch+oy+(m>1?0:ch*.08))+'%';
+    el.classList.toggle('me',i===S.idx&&!S.over);
+  });
+}
+function renderPlayers(){
+  $('#players').innerHTML=S.players.map((p,i)=>`
+    <div class="pl ${i===S.idx&&!S.over?'cur':''}">
+      <span class="swatch" style="background:${p.color}">${p.num}</span>
+      <span class="pn">${esc(p.name)}</span>
+      <span class="st">${p.shield?'🛡️'+(p.shield>1?p.shield:''):''}${p.skip?'💤':''} ✔${p.correct}/${p.total}</span>
+      <span class="pp">${p.pos}</span>
+    </div>`).join('');
+}
+function renderTurn(){
+  const p=cur();
+  $('#turnLab').textContent=S.mode==='solo'?`TURN ${S.turn}`:`ROUND ${S.turn}`;
+  $('#who').innerHTML=`<span class="swatch" style="background:${p.color};width:34px;height:34px;font-size:12px">${p.num}</span>${esc(p.name)}`;
+  $('#rollBtn').textContent=S.rule==='every'?'❓ 문제 풀고 굴리기':'🎲 주사위 굴리기';
+  $('#rollBtn').disabled=S.busy||S.over;
+}
+function renderAll(){renderTokens();renderPlayers();renderTurn()}
+function addLog(t){S.log.unshift(t);S.log=S.log.slice(0,30);$('#log').innerHTML=S.log.map(x=>`<div>${x}</div>`).join('')}
+const nm=p=>`<b style="color:${p.color}">${esc(p.name)}</b>`;
+
+/* ===================== 주사위 ===================== */
+const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+function setDice(n){$('#dice').innerHTML=Array.from({length:9},(_,i)=>`<i class="${PIPS[n].includes(i)?'on':''}"></i>`).join('')}
+async function rollDice(){
+  const d=$('#dice');d.classList.add('shake');
+  for(let i=0;i<12;i++){setDice(1+Math.floor(Math.random()*6));SFX.dice();await sleep(60+i*6)}
+  const n=1+Math.floor(Math.random()*6);setDice(n);d.classList.remove('shake');beep(1047,.12);
+  await sleep(350);return n;
+}
+
+/* ===================== 이동 ===================== */
+async function moveSteps(p,n){
+  let dir=n>0?1:-1,steps=Math.abs(n);
+  for(let s=0;s<steps;s++){
+    if(dir>0&&p.pos>=last()){ if(!S.exact)break; dir=-1; toast('↩ 넘쳤다! 튕겨 나와요') }
+    p.pos+=dir; if(p.pos<1){p.pos=1;break}
+    renderTokens();SFX.step();await sleep(210);
+  }
+  renderPlayers();
+}
+async function flyTo(p,to){
+  const el=$(`#tokens [data-p="${S.players.indexOf(p)}"]`);
+  el.classList.add('fly');p.pos=to;renderTokens();await sleep(750);el.classList.remove('fly');renderPlayers();
+}
+
+/* ===================== 턴 진행 ===================== */
+async function takeTurn(){
+  if(S.busy||S.over)return;
+  S.busy=true;renderTurn();
+  const p=cur();
+  let again=false;
+  if(S.rule==='every'){
+    const ok=await askQuiz(p,'❓','도전 문제','맞혀야 주사위를 굴릴 수 있어요.');
+    if(!ok){addLog(`${nm(p)} 문제를 놓쳐 이번 턴은 이동 못 해요.`);return endTurn(false)}
+  }
+  const n=await rollDice();
+  addLog(`${nm(p)} 🎲 ${n} → ${Math.min(p.pos+n,last())}번 칸 방향`);
+  await moveSteps(p,n);
+  if(p.pos===last())return win(p);
+  again=await resolve(p,0);
+  if(p.pos===last())return win(p);
+  endTurn(again);
+}
+function endTurn(again){
+  if(S.over)return;
+  if(again){toast(`⭐ ${cur().name} 한 번 더!`);}
+  else{
+    if(S.mode==='solo'){S.turn++}
+    else{S.idx=(S.idx+1)%S.players.length; if(S.idx===0)S.turn++}
+    let guard=0;
+    while(cur().skip&&guard<20){
+      const q=cur();q.skip=false;addLog(`${nm(q)} 💤 쉬는 턴이에요.`);toast(`💤 ${q.name} 이번 턴은 쉬어요`);
+      if(S.mode==='solo'){S.turn++}else{S.idx=(S.idx+1)%S.players.length;if(S.idx===0)S.turn++}
+      guard++;
+    }
+  }
+  S.busy=false;renderAll();
+}
+async function resolve(p,depth){
+  const c=p.pos;
+  if(P.ladders[c]){
+    const to=P.ladders[c];let ok=true;
+    if(S.rule==='event') ok=await askQuiz(p,'🪜','사다리 찬스!',`맞히면 ${to}번 칸으로 올라가요.`);
+    if(ok){SFX.up();addLog(`${nm(p)} 🪜 사다리 타고 ${to}번으로!`);await flyTo(p,to)}
+    else addLog(`${nm(p)} 사다리를 놓쳤어요.`);
+    return false;
+  }
+  if(P.snakes[c]){
+    const to=P.snakes[c];
+    if(p.shield>0){p.shield--;SFX.item();await itemPopup('🛡️','방패 발동!','뱀을 막아냈어요.');addLog(`${nm(p)} 🛡️ 방패로 뱀을 막았어요.`);renderPlayers();return false}
+    let ok=false;
+    if(S.rule==='event') ok=await askQuiz(p,'🐍','뱀이 나타났다!',`맞히면 피하고, 틀리면 ${to}번 칸으로 미끄러져요.`);
+    if(ok){addLog(`${nm(p)} 🐍 뱀을 피했어요!`)}
+    else{SFX.down();addLog(`${nm(p)} 🐍 뱀에게 물려 ${to}번으로…`);await flyTo(p,to)}
+    return false;
+  }
+  if(depth>0)return false;
+  if(P.quiz.includes(c)){
+    const ok=await askQuiz(p,'❓','보너스 퀴즈','맞히면 주사위를 한 번 더 굴려요.');
+    if(ok)addLog(`${nm(p)} ❓ 보너스 성공!`);
+    return ok;
+  }
+  const it=P.items[c];
+  if(it){
+    SFX.item();
+    if(it==='fwd2'){await itemPopup('🚀','앞으로 2칸',ITEMS.fwd2.desc);await moveSteps(p,2);addLog(`${nm(p)} 🚀 2칸 전진`);if(p.pos===last())return false;return resolve(p,1)}
+    if(it==='back1'){await itemPopup('🍌','뒤로 1칸',ITEMS.back1.desc);await moveSteps(p,-1);addLog(`${nm(p)} 🍌 1칸 후퇴`);return resolve(p,1)}
+    if(it==='skip'){await itemPopup('💤','한 턴 쉬기',ITEMS.skip.desc);p.skip=true;addLog(`${nm(p)} 💤 다음 턴 쉬기`);renderPlayers();return false}
+    if(it==='again'){await itemPopup('⭐','한 번 더!',ITEMS.again.desc);addLog(`${nm(p)} ⭐ 한 번 더`);return true}
+    if(it==='shield'){await itemPopup('🛡️','방패 획득',ITEMS.shield.desc);p.shield++;addLog(`${nm(p)} 🛡️ 방패 획득`);renderPlayers();return false}
+    if(it==='swap'){
+      if(S.mode==='solo'){await itemPopup('🎰','혼자라서 보너스!','바꿀 상대가 없으니 1칸 앞으로 가요.');await moveSteps(p,1);return resolve(p,1)}
+      const others=S.players.filter(q=>q!==p),lead=others.reduce((a,b)=>b.pos>a.pos?b:a);
+      let target,rise;
+      if(lead.pos>p.pos){target=lead;rise=true}
+      else{
+        const tail=others.reduce((a,b)=>b.pos<a.pos?b:a);
+        if(tail.pos>=p.pos){await itemPopup('🎰','인생역전 불발…','모두 같은 칸이라 바뀔 자리가 없어요.');return false}
+        target=tail;rise=false;
+      }
+      if(rise) await lifeSwap(p,target);
+      else{SFX.down();await itemPopup('📉','선두의 추락…',`1등이라 꼴찌인 ${target.name}(${target.pos}칸)와 자리가 바뀌어요.`)}
+      const a=p.pos;p.pos=target.pos;target.pos=a;
+      document.querySelectorAll('#tokens .token').forEach(e=>e.classList.add('fly'));renderTokens();await sleep(750);
+      document.querySelectorAll('#tokens .token').forEach(e=>e.classList.remove('fly'));
+      addLog(rise?`${nm(p)} 🎰 인생역전! ${nm(target)}의 자리를 차지했어요.`:`${nm(p)} 📉 선두의 추락! ${nm(target)}와 자리가 바뀌었어요.`);
+      renderPlayers();return false;
+    }
+    if(it==='box'){
+      const r=BOX[Math.floor(Math.random()*BOX.length)];
+      await itemPopup('🎁','랜덤 박스 오픈…','두구두구두구');
+      await itemPopup(r.icon,r.name,'');
+      addLog(`${nm(p)} 🎁 ${r.name}`);
+      if(r.act==='fwd'){await moveSteps(p,r.n);if(p.pos===last())return false;return resolve(p,1)}
+      if(r.act==='warp'){const k=1+Math.floor(Math.random()*4);toast(`🌀 ${k}칸 순간이동`);await flyTo(p,Math.min(last(),p.pos+k));if(p.pos===last())return false;return resolve(p,1)}
+      if(r.act==='back'){await moveSteps(p,-r.n);return resolve(p,1)}
+      if(r.act==='skip'){p.skip=true;renderPlayers();return false}
+      if(r.act==='again')return true;
+      if(r.act==='shield'){p.shield++;renderPlayers();return false}
+    }
+  }
+  return false;
+}
+
+/* ===================== 모달 ===================== */
+function askConfirm(title,msg,okText){
+  return new Promise(res=>{
+    const m=openModal(`<h3 class="center" style="font-weight:normal;font-size:30px;margin:6px 0 10px">${esc(title)}</h3>
+      <p class="sub center">${esc(msg)}</p>
+      <div class="mfoot" style="justify-content:center"><button class="btn alt" data-v="0">취소</button><button class="btn red" data-v="1">${esc(okText)}</button></div>`);
+    m.querySelectorAll('button').forEach(b=>b.onclick=()=>{m.remove();res(b.dataset.v==='1')});
+    m.querySelector('[data-v="0"]').focus();
+  });
+}
+function openModal(html){
+  const bg=document.createElement('div');bg.className='modal-bg';
+  bg.innerHTML=`<div class="box modal" role="dialog" aria-modal="true">${html}</div>`;
+  document.body.appendChild(bg);return bg;
+}
+function itemPopup(icon,title,desc){
+  return new Promise(res=>{
+    const m=openModal(`<div class="item-anim">${icon}</div><h3 class="center" style="font-weight:normal;font-size:34px;margin:6px 0">${esc(title)}</h3>
+      ${desc?`<p class="sub center">${esc(desc)}</p>`:''}<div class="mfoot" style="justify-content:center"><button class="btn big">확인</button></div>`);
+    const b=m.querySelector('button');b.focus();b.onclick=()=>{m.remove();res()};
+  });
+}
+function nextQ(){
+  if(!qPool.length){qPool=QUESTIONS.map((_,i)=>i);for(let i=qPool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[qPool[i],qPool[j]]=[qPool[j],qPool[i]]}}
+  return QUESTIONS[qPool.pop()];
+}
+function askQuiz(p,icon,title,sub){
+  return new Promise(res=>{
+    const q=nextQ();
+    const tag={mc:'객관식',ox:'O / X',short:'단답형'}[q.type];
+    let body='';
+    if(q.type==='mc') body=`<div class="opts">${q.opts.map((o,i)=>`<button class="btn opt" data-i="${i}"><span class="k">${i+1}</span><span>${esc(o)}</span></button>`).join('')}</div>`;
+    if(q.type==='ox') body=`<div class="opts two"><button class="btn opt" data-i="O">O</button><button class="btn opt" data-i="X">X</button></div>`;
+    if(q.type==='short') body=`<div class="center"><button class="btn big" id="reveal">정답 확인하기</button><p class="sub" style="margin-top:10px">답을 말한 뒤 눌러 주세요.</p></div>`;
+    const m=openModal(`
+      <div class="mh"><span class="big">${icon}</span><div><h3>${esc(title)}</h3><div class="sub" style="margin:0">${nm(p)} · ${esc(sub)}</div></div></div>
+      ${S.timer?'<div class="timer"><div></div></div>':''}
+      <div class="qbox"><span class="qtag">${tag}</span><br>${esc(q.q)}</div>
+      <div id="qbody">${body}</div><div id="qres"></div><div class="mfoot" id="qfoot"></div>`);
+    let done=false,tid=null;
+    const finish=ok=>{
+      if(done)return;done=true;clearInterval(tid);
+      p.total++; if(ok)p.correct++; else if(S.mode==='solo')S.wrong.push(q);
+      ok?SFX.good():SFX.bad();
+      const ans=q.type==='mc'?`${q.a+1}번 · ${q.opts[q.a]}`:q.a;
+      m.querySelector('#qres').innerHTML=`<div class="result ${ok?'ok':'no'}">${ok?'⭕ 정답!':'❌ 아쉬워요'}<br><span class="ans">정답: ${esc(ans)}</span>${q.exp?`<br>💡 ${esc(q.exp)}`:''}</div>`;
+      const f=m.querySelector('#qfoot');f.innerHTML='<button class="btn big green">계속하기 ▶</button>';
+      const b=f.querySelector('button');b.focus();b.onclick=()=>{m.remove();renderPlayers();res(ok)};
+    };
+    const mark=(pick)=>{
+      m.querySelectorAll('.opt').forEach(b=>{b.disabled=true;
+        const v=q.type==='mc'?+b.dataset.i:b.dataset.i, right=q.type==='mc'?q.a:q.a;
+        if(v===right)b.classList.add('right'); else if(v===pick)b.classList.add('wrong');});
+    };
+    m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      const v=q.type==='mc'?+b.dataset.i:b.dataset.i;mark(v);finish(v===q.a);
+    });
+    const reveal=()=>{
+      clearInterval(tid);
+      m.querySelector('#qbody').innerHTML=`<div class="result" style="background:var(--gold);color:#1a1530"><span class="ans">정답: ${esc(q.a)}</span>${q.exp?`<br>💡 ${esc(q.exp)}`:''}</div>
+        <p class="sub center" style="margin-top:12px">맞혔나요?</p>
+        <div class="opts two"><button class="btn opt green" id="yes" style="font-family:var(--ko);font-size:28px">⭕ 맞혔어요</button><button class="btn opt red" id="no" style="font-family:var(--ko);font-size:28px">❌ 틀렸어요</button></div>`;
+      const fin=ok=>{
+        if(done)return;done=true;p.total++;if(ok)p.correct++;else if(S.mode==='solo')S.wrong.push(q);
+        ok?SFX.good():SFX.bad();m.remove();renderPlayers();res(ok);
+      };
+      m.querySelector('#yes').onclick=()=>fin(true);m.querySelector('#no').onclick=()=>fin(false);
+    };
+    const rv=m.querySelector('#reveal');if(rv)rv.onclick=reveal;
+    if(S.timer){
+      const bar=m.querySelector('.timer div'),wrap=m.querySelector('.timer'),t0=Date.now(),T=S.timer*1000;
+      tid=setInterval(()=>{
+        const left=Math.max(0,T-(Date.now()-t0));bar.style.width=(left/T*100)+'%';
+        wrap.classList.toggle('warn',left<5000);
+        if(left<5000&&Math.floor(left/1000)!==Math.floor((left+100)/1000))beep(1200,.04);
+        if(left<=0){clearInterval(tid);
+          if(q.type==='short'){toast('⏰ 시간 종료! 정답을 확인해요');reveal()}
+          else{toast('⏰ 시간 종료!');mark(null);finish(false)}
+        }
+      },100);
+    }
+  });
+}
+let toastT=null;
+function toast(t){
+  document.querySelectorAll('.toast').forEach(e=>e.remove());
+  const d=document.createElement('div');d.className='box toast';d.textContent=t;document.body.appendChild(d);
+  clearTimeout(toastT);toastT=setTimeout(()=>d.remove(),1800);
+}
+
+/* ===================== 승리 ===================== */
+function lifeSwap(p,lead){
+  return new Promise(res=>{
+    SFX.jackpot();confetti();
+    const d=document.createElement('div');d.className='lifeswap';
+    d.innerHTML=`<div class="rays"></div><div class="inner">
+      <div class="word">인생역전!!</div>
+      <div class="swapline">
+        <div class="pc l"><b>${esc(p.name)}</b><span class="pcn" style="color:${p.color}">${p.pos}칸</span></div>
+        <div class="pc r"><b>${esc(lead.name)}</b><span class="pcn" style="color:${lead.color}">${lead.pos}칸</span></div>
+        <span class="arrows">⇄</span>
+      </div>
+      <div class="tagline">선두와 자리가 통째로 뒤바뀌었다!</div></div>`;
+    document.body.appendChild(d);
+    const g=$('#game');g.classList.add('quake');
+    setTimeout(()=>{g.classList.remove('quake');d.remove();res()},3000);
+  });
+}
+function confetti(){
+  const c=document.createElement('div');c.className='confetti';
+  for(let i=0;i<70;i++){const s=document.createElement('i');s.style.left=Math.random()*100+'%';
+    s.style.background=COLORS[i%6];s.style.animationDuration=(1.6+Math.random()*2)+'s';s.style.animationDelay=Math.random()*.8+'s';c.appendChild(s)}
+  document.body.appendChild(c);setTimeout(()=>c.remove(),4500);
+}
+async function win(p){
+  S.over=true;S.busy=false;renderAll();SFX.win();confetti();
+  addLog(`🏆 ${nm(p)} 도착!`);
+  let html;
+  if(S.mode==='solo'){
+    const acc=p.total?Math.round(p.correct/p.total*100):0;
+    html=`<div class="item-anim">🏆</div><h3 class="center" style="font-weight:normal;font-size:38px;margin:4px 0">STAGE CLEAR!</h3>
+      <table class="rank"><tr><th>걸린 턴</th><th>푼 문제</th><th>정답률</th></tr>
+      <tr><td>${S.turn}턴</td><td>${p.correct} / ${p.total}</td><td>${acc}%</td></tr></table>
+      ${S.wrong.length?`<h3 style="font-weight:normal;font-size:26px;margin:18px 0 0">📒 다시 볼 문제 (${S.wrong.length})</h3>
+      <div class="wronglist">${S.wrong.map(q=>`<div>${esc(q.q)}<br><b>정답: ${esc(q.type==='mc'?`${q.a+1}번 · ${q.opts[q.a]}`:q.a)}</b>${q.exp?`<br>💡 ${esc(q.exp)}`:''}</div>`).join('')}</div>`
+      :'<p class="sub center">틀린 문제 없이 완주! 완벽해요.</p>'}`;
+  }else{
+    const rank=[...S.players].sort((a,b)=>(b===p)-(a===p)||b.pos-a.pos||b.correct-a.correct);
+    html=`<div class="item-anim">🏆</div><h3 class="center" style="font-weight:normal;font-size:38px;margin:4px 0">${esc(p.name)} 우승!</h3>
+      <table class="rank"><tr><th>순위</th><th>참가자</th><th>위치</th><th>정답</th></tr>
+      ${rank.map((q,i)=>`<tr><td>${['🥇','🥈','🥉'][i]||(i+1)}</td><td><span class="swatch" style="display:inline-grid;background:${q.color};vertical-align:middle">${q.num}</span> ${esc(q.name)}</td><td>${q.pos}칸</td><td>${q.correct}/${q.total}</td></tr>`).join('')}</table>`;
+  }
+  const m=openModal(html+`<div class="mfoot"><button class="btn alt" id="wHome">⌂ 설정으로</button><button class="btn big red" id="wAgain">↺ 다시 하기</button></div>`);
+  m.querySelector('#wAgain').onclick=()=>{m.remove();startGame()};
+  m.querySelector('#wHome').onclick=()=>{m.remove();goHome()};
+}
+
+/* ===================== 버튼 ===================== */
+function goHome(){$('#game').classList.add('hidden');$('#setup').classList.remove('hidden');$('#tokens').innerHTML='';renderNames();syncChips();window.scrollTo(0,0)}
+function updateSoundBtn(){$('#soundBtn').textContent=S.sound?'🔊 소리':'🔇 소리'}
+$('#rollBtn').onclick=takeTurn;
+$('#dice').onclick=takeTurn;
+$('#dice').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();takeTurn()}};
+$('#soundBtn').onclick=()=>{S.sound=!S.sound;cfg.sound=S.sound?1:0;store.set('sl_cfg',cfg);updateSoundBtn()};
+$('#restartBtn').onclick=async()=>{if(S.busy&&!S.over){toast('움직임이 끝난 뒤 눌러 주세요');return}if(await askConfirm('다시 하기','같은 설정으로 처음부터 다시 할까요?','다시 하기')){$('#tokens').innerHTML='';startGame()}};
+$('#homeBtn').onclick=async()=>{if(S.busy&&!S.over){toast('움직임이 끝난 뒤 눌러 주세요');return}if(await askConfirm('설정 화면으로','진행 중인 게임을 끝내고 설정 화면으로 갈까요?','나가기'))goHome()};
+window.addEventListener('resize',()=>{if(P&&!$('#game').classList.contains('hidden'))renderTokens()});
+</script>
+</body>
+</html>
