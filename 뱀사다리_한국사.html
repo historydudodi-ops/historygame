@@ -224,6 +224,15 @@ svg.overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .lifeswap .tagline{font-size:clamp(20px,4vw,30px);color:#fff;text-shadow:3px 3px 0 var(--line);opacity:0;animation:lsIn .2s steps(2) 1.9s forwards}
 .quake{animation:quake .12s steps(2) 12}
 @keyframes quake{0%{transform:translate(-6px,3px)}100%{transform:translate(6px,-3px)}}
+.chobox{margin-top:12px;text-align:center;border:4px dashed var(--line);background:var(--panel);
+  padding:10px;font-size:19px;color:var(--muted)}
+.chobox b{display:inline-block;font-weight:normal;color:var(--ink);font-size:clamp(24px,4vw,32px);letter-spacing:8px;margin:0 6px}
+.chobox span{font-size:17px}
+.sarow{display:flex;gap:10px}
+.sarow input{flex:1;min-width:0;border:4px solid var(--line);background:var(--panel);color:var(--ink);
+  padding:12px;font-size:clamp(20px,3vw,26px);font-family:var(--ko);outline:none;user-select:text}
+.sarow input:disabled{opacity:.7}
+.sarow .btn{font-size:22px;white-space:nowrap}
 @media (prefers-reduced-motion: reduce){
   *{animation-duration:.01ms!important;animation-iteration-count:1!important}
   .token,.token.fly{transition:none}
@@ -287,6 +296,11 @@ svg.overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
         <button class="chip" data-timer="20" type="button">20초</button>
         <button class="chip" data-timer="30" type="button">30초</button>
         <button class="chip" data-timer="60" type="button">60초</button>
+      </div>
+      <div class="row"><label class="lbl">초성 힌트</label>
+        <button class="chip on" data-cho="1" type="button">켜기</button>
+        <button class="chip" data-cho="0" type="button">끄기</button>
+        <span class="hint">단답형 문제에 초성과 글자 수를 보여 줘요.</span>
       </div>
       <div class="row"><label class="lbl">도착 규칙</label>
         <button class="chip on" data-exact="1" type="button">정확히 도착 (넘치면 튕김)</button>
@@ -388,74 +402,56 @@ const PRESETS={
     quiz:[12,38,55,68,83,91]}
 };
 const SAMPLE=`# ═══ Ⅰ-1. 선사 문화 ═══
-뗀석기를 사용하고 동굴이나 강가의 막집에서 살며 이동 생활을 한 시대는? | 구석기 시대 | 신석기 시대 | 청동기 시대 | 철기 시대 | 1
-신석기 시대에 시작되어 사람들이 한곳에 모여 정착 생활을 하게 만든 것은? | 농경과 목축 | 철제 무기 사용 | 벼농사의 전국 확대 | 청동 방울 제작 | 1
-신석기 시대에 식량을 저장하고 조리하는 데 사용한 대표적인 토기는? | 빗살무늬 토기
-구석기와 신석기 시대는 빈부 차이나 계급이 없는 평등한 사회였다. | O
-청동기 시대의 대표적인 유물로, 우리 민족의 독자적인 청동기 문화권을 보여 주는 검은? | 비파형 동검
-청동기 시대에도 농기구는 여전히 돌과 나무로 만들었다. | O | 해설: 청동은 귀하고 무른 재료여서 주로 지배자의 무기나 제사 도구에 쓰였다.
-청동기 시대에 생산력이 늘어나면서 나타난 사회 변화로 알맞은 것은? | 빈부 차이와 계급이 생겨났다 | 모두가 평등해졌다 | 사람들이 다시 이동 생활을 하였다 | 농사를 짓지 않게 되었다 | 1
-지배자(군장)가 등장하였음을 알려 주는 청동기 시대의 대표적인 무덤은? | 고인돌
+뗀석기를 사용하고 동굴이나 막집에서 살며 이동 생활을 한 시대는? | 구석기 시대 | 신석기 시대 | 청동기 시대 | 철기 시대 | 1
+신석기 시대에 시작되어 사람들이 한곳에 정착하게 만든 것은? | 농경과 목축 | 철제 무기 사용 | 청동 방울 제작 | 벼농사의 전국 확대 | 1
+신석기 시대의 대표적인 토기는? | 빗살무늬 토기
+우리 민족의 독자적인 청동기 문화를 보여 주는 대표적인 청동검은? | 비파형 동검
+청동기 시대에 생산력이 늘면서 나타난 가장 큰 사회 변화는? | 빈부 차이와 계급이 생겨났다 | 모두가 평등해졌다 | 다시 이동 생활을 하였다 | 농사를 짓지 않게 되었다 | 1
+지배자(군장)가 등장하였음을 보여 주는 청동기 시대의 무덤은? | 고인돌
 
 # ═══ Ⅰ-2. 고조선과 여러 나라 ═══
 우리 역사 최초의 국가는? | 고조선
-'단군왕검'이라는 이름에서 알 수 있는 고조선 사회의 특징은? | 제사장과 정치 지배자를 겸한 제정일치 사회 | 제사와 정치가 분리된 사회 | 신분이 없는 평등 사회 | 여성이 다스리던 사회 | 1
-고조선의 8조법 중 "남의 물건을 훔친 자는 노비로 삼는다"에서 알 수 있는 것은? | 사유 재산이 있었고 신분제가 존재하였다 | 농경을 하지 않았다 | 화폐가 없었다 | 전쟁이 없었다 | 1
-기원전 2세기경 중국에서 이주해 와 준왕을 몰아내고 고조선의 왕이 된 인물은? | 위만
-고조선은 중국 ( )의 침략과 지배층의 분열로 멸망하였다(기원전 108). 빈칸에 들어갈 나라는? | 한
-마가, 우가, 저가, 구가 등의 관리가 사출도를 다스린 나라는? | 부여 | 고구려 | 옥저 | 동예 | 1
-부여의 제천 행사 이름은? | 영고
+'단군왕검'이라는 이름에서 알 수 있는 고조선 사회의 모습은? | 제사장과 정치 지배자를 겸한 제정일치 사회 | 제사와 정치가 분리된 사회 | 계급이 없는 평등 사회 | 왕이 없던 사회 | 1
+고조선의 8조법에서 "남의 물건을 훔친 자는 노비로 삼는다"를 통해 알 수 있는 것은? | 사유 재산과 신분제가 있었다 | 농경을 하지 않았다 | 전쟁이 없었다 | 화폐를 쓰지 않았다 | 1
+고조선은 중국 ( )의 침략과 지배층 분열로 멸망하였다(기원전 108). 빈칸에 들어갈 나라는? | 한
+부여의 제천 행사는? | 영고
 고구려의 제천 행사는 동맹이고, 혼인 풍습은 서옥제였다. | O
 가족 공동 무덤과 민며느리제 풍습이 있었던 나라는? | 옥저
 다른 부족의 영역을 침범하면 노비나 소, 말로 배상하게 한 동예의 풍습은? | 책화
-삼한에서 하늘에 제사를 지내는 일을 맡았던 제사장은? | 천군 | 진왕 | 대가 | 거서간 | 1
-삼한의 신성 지역으로, 죄인이 도망쳐 들어가도 잡아가지 못했던 곳은? | 소도
+삼한의 신성 지역으로, 죄인이 도망쳐 들어가도 잡아가지 못한 곳은? | 소도
 
 # ═══ Ⅰ-3. 삼국과 가야 ═══
-불교를 수용하고 태학을 설립하였으며 율령을 반포하여 고구려의 체제를 정비한 왕은? | 소수림왕 | 미천왕 | 광개토 대왕 | 장수왕 | 1
-'영락'이라는 연호를 사용하고 신라를 도와 왜를 물리친 고구려의 왕은? | 광개토 대왕
-평양으로 천도하고 백제의 수도 한성을 함락하여 한강 유역 전체를 차지한 고구려 왕은? | 장수왕
+불교를 수용하고 태학을 세웠으며 율령을 반포하여 고구려의 체제를 정비한 왕은? | 소수림왕 | 미천왕 | 광개토 대왕 | 장수왕 | 1
+'영락'이라는 연호를 사용하고 신라를 도와 왜를 물리친 고구려의 왕은? | 광개토 대왕 / 광개토대왕 / 광개토왕
+평양으로 천도하고 백제의 한성을 함락하여 한강 유역을 차지한 고구려 왕은? | 장수왕
 4세기에 마한을 복속하고 고구려 고국원왕을 전사시킨 백제의 전성기 왕은? | 근초고왕
-고구려의 공격으로 한강 유역을 잃고 웅진(공주)으로 천도한 때는 백제 개로왕 시기이다. | O | 해설: 475년 한성이 함락되고 웅진으로 도읍을 옮겼다.
-사비(부여)로 천도하고 국호를 '남부여'로 바꾸었으나 관산성 전투에서 전사한 백제 왕은? | 성왕
-나라 이름을 '신라'로 정하고 '왕'이라는 칭호를 처음 사용한 신라의 왕은? | 지증왕 | 법흥왕 | 진흥왕 | 내물왕 | 1
+사비로 천도하고 국호를 '남부여'로 바꾸었으나 관산성 전투에서 전사한 백제 왕은? | 성왕
+나라 이름을 '신라'로 정하고 '왕'이라는 칭호를 처음 쓴 신라의 왕은? | 지증왕 | 법흥왕 | 진흥왕 | 내물왕 | 1
 율령을 반포하고 불교를 공인하였으며 금관가야를 흡수한 신라의 왕은? | 법흥왕
 한강 유역을 차지하고 대가야를 정복하였으며 화랑도를 조직한 신라의 왕은? | 진흥왕
 전기 가야 연맹을 주도한 김해의 나라는? | 금관가야
-가야가 중앙 집권 국가로 나아가지 못하고 머무른 단계는? | 연맹 왕국
-고구려 고분 중 돌로 방을 만들고 천장과 벽에 사신도 등의 벽화를 그린 무덤은? | 굴식 돌방무덤
-신라의 돌무지덧널무덤은 도굴이 어려워 많은 유물이 출토되었다. | O
 신분에 따라 옷의 색과 집의 크기까지 제한한 신라의 신분 제도는? | 골품제
 
 # ═══ Ⅱ-1. 수·당과의 전쟁, 삼국 통일 ═══
 수 양제의 대군을 살수에서 크게 물리친 고구려의 장수는? | 을지문덕
 당 태종의 침입을 물리친 645년의 전투는? | 안시성 전투 | 살수 대첩 | 황산벌 전투 | 기벌포 전투 | 1
 정변을 일으켜 대막리지가 되었고, 당이 이를 구실로 고구려를 침략하게 된 인물은? | 연개소문
-나당 연합을 맺으면서 신라가 당과 약속한 내용으로 알맞은 것은? | 대동강 이남의 백제 땅을 신라가 차지한다 | 고구려 땅 전부를 신라가 차지한다 | 요동을 신라가 차지한다 | 신라가 당에 복속된다 | 1
-황산벌에서 김유신의 군대에 맞서 싸운 백제의 장수는? | 계백
 신라가 당의 군대를 몰아내고 삼국 통일을 완수한 두 전투는? | 매소성 전투와 기벌포 전투 | 살수 대첩과 안시성 전투 | 관산성 전투와 황산벌 전투 | 처인성 전투와 충주성 전투 | 1
-신라의 삼국 통일은 676년에 완수되었다. | O
-백제의 부흥 운동을 이끈 인물로 알맞은 것은? | 복신과 흑치상지 | 검모잠과 고연무 | 견훤과 궁예 | 계백과 김유신 | 1 | 해설: 고구려 부흥 운동은 검모잠, 고연무 등이 이끌었다.
 
 # ═══ Ⅱ-2. 통일 신라와 발해 ═══
 고구려 유민과 말갈족을 이끌고 동모산에서 발해를 건국한 인물은? | 대조영
 당으로부터 '해동성국'이라 불리며 최대 영토를 확보한 발해의 왕은? | 선왕 | 무왕 | 문왕 | 대조영 | 1
 발해가 고구려를 계승하였음을 보여 주는 근거로 알맞은 것은? | 일본에 보낸 국서에서 고구려를 계승하였다고 밝힘 | 당의 연호를 그대로 사용함 | 신라와 같은 골품제를 운영함 | 수도를 평양에 둠 | 1
-발해의 지방 행정 조직은? | 5경 15부 62주 | 9주 5소경 | 5도 양계 | 8도 | 1
-발해는 독자적인 연호를 사용하여 당과 대등한 나라임을 드러냈다. | O
 김흠돌의 난을 진압하고 진골 귀족을 제압하여 왕권을 강화한 신라의 왕은? | 신문왕
 신문왕의 토지 제도 개혁으로 알맞은 것은? | 관료전을 지급하고 녹읍을 폐지함 | 녹읍을 지급하고 관료전을 폐지함 | 정전을 귀족에게 지급함 | 토지 제도를 없앰 | 1 | 해설: 녹읍은 조세뿐 아니라 노동력까지 징발할 수 있어 귀족의 경제 기반이었다.
-신문왕이 설치한 국립 교육 기관은? | 국학
-9서당에 고구려인, 백제인, 말갈인까지 포함한 데에서 알 수 있는 통일 신라의 정책 방향은? | 민족 통합을 추구하였다 | 신라인만 우대하였다 | 군대를 줄이려 하였다 | 당과 연합하려 하였다 | 1
-원성왕이 국학 학생의 유교 경전 이해 수준을 평가하여 관리 등용에 참고한 제도는? | 독서삼품과
+신문왕이 세운 국립 교육 기관은? | 국학
 아미타 신앙을 전파하여 불교 대중화에 기여한 통일 신라의 승려는? | 원효
 '하나가 전체요 전체가 하나'라는 화엄 사상을 펴고 영주 부석사를 세운 승려는? | 의상
 장보고가 해상 무역의 거점으로 삼은 곳은? | 청해진
 
 # ═══ Ⅱ-3. 신라 말과 후삼국 ═══
-진성 여왕 때 가혹한 수취에 반발하여 일어난 대표적인 농민 봉기는? | 원종과 애노의 난
+진성 여왕 때 가혹한 수취에 반발하여 일어난 대표적인 농민 봉기는? | 원종과 애노의 난 / 원종 애노의 난
 신라 말 지방에서 스스로 성주나 장군을 칭하며 등장한 새로운 세력은? | 호족
-6두품이 아무리 능력이 뛰어나도 고위 관직에 오를 수 없게 만든 제도는? | 골품제
 신라 말에 유행한 불교 종파로, 깨달음을 강조하여 호족과 백성의 지지를 받은 것은? | 선종 | 교종 | 도교 | 성리학 | 1
 도선이 보급하였으며 경주 중심의 인식에서 벗어나 지방의 중요성을 강조한 사상은? | 풍수지리설
 완산주(전주)에서 후백제를 세운 인물은? | 견훤
@@ -463,106 +459,80 @@ const SAMPLE=`# ═══ Ⅰ-1. 선사 문화 ═══
 
 # ═══ Ⅲ-1. 고려의 성립과 통치 체제 ═══
 궁예를 몰아내고 고려를 세운 인물은? | 왕건
-태조 왕건의 호족 정책으로 알맞은 것은? | 사심관 제도와 기인 제도 | 노비안검법 | 과거제 | 12목 설치 | 1
-광종이 호족의 세력을 약화시키기 위해 불법으로 거느리던 노비를 양인으로 되돌린 법은? | 노비안검법
+태조 왕건이 호족을 견제하기 위해 실시한 제도로 알맞은 것은? | 사심관 제도와 기인 제도 | 노비안검법 | 과거제 | 12목 설치 | 1
+광종이 호족의 힘을 약화시키려고 불법으로 거느리던 노비를 양인으로 되돌린 법은? | 노비안검법
 광종이 처음 실시하여 왕에게 충성할 인재를 뽑은 관리 선발 제도는? | 과거제
 최승로의 시무 28조를 받아들여 유교를 통치 이념으로 삼고 12목에 지방관을 보낸 왕은? | 성종
-고려의 중앙 정치 기구 중 관리를 감찰하는 일을 맡은 곳은? | 어사대 | 삼사 | 이부 | 예부 | 1
-고려의 지방 행정 구역 중 지방관이 파견되지 않은 군현을 무엇이라 하는가? | 속현
-향, 부곡, 소에 사는 사람들은 일반 군현에 사는 양인보다 많은 차별을 받았다. | O
 왕족이나 공신, 고위 관리의 자손을 시험 없이 관리로 임명한 제도는? | 음서
-음서의 혜택에 친손과 외손의 구분이 없었던 데에서 알 수 있는 고려 사회의 특징은? | 친가와 외가를 비슷하게 대우하였다 | 부계 혈통만 중시하였다 | 여성은 가족으로 인정받지 못하였다 | 신분 이동이 자유로웠다 | 1
+향, 부곡, 소에 사는 사람들은 일반 군현의 양인보다 많은 차별을 받았다. | O
 
 # ═══ Ⅲ-2. 문벌 사회의 동요와 무신 정권 ═══
 경원 이씨 출신의 대표적인 문벌로, 왕실과 거듭 혼인하며 권력을 잡고 난을 일으킨 인물은? | 이자겸
 묘청 등 서경 세력이 서경 천도를 주장하며 내세운 사상은? | 풍수지리설 | 유교 사상 | 성리학 | 도교 | 1
-서경 천도 운동에 반대하고 묘청의 난을 진압한 개경 세력의 중심 인물은? | 김부식
-무신 정변의 배경은 무신과 하급 군인에 대한 지속적인 차별이었다. | O
 무신 정변 직후 무신들이 권력을 장악하는 중심이 된 회의 기구는? | 중방
 최충헌이 설치하여 국가의 중요 정책을 결정한 기구는? | 교정도감
 최우가 인사 행정을 장악하기 위해 자기 집에 설치한 기구는? | 정방
-1176년 공주 명학소에서 일어난 특수 행정 구역민의 봉기는? | 망이와 망소이의 난
-사노비 만적이 일으킨 봉기는 신분적 차별을 극복하려는 움직임을 보여 준다. | O
-무신 정권 시기에 천민 출신 이의민이 최고 권력자가 된 일이 보여 주는 것은? | 기존의 신분 질서가 흔들렸다 | 신분 질서가 더 엄격해졌다 | 과거제가 강화되었다 | 문벌이 더 강해졌다 | 1
+공주 명학소에서 일어난 특수 행정 구역민의 봉기는? | 망이와 망소이의 난 / 망이 망소이의 난
+사노비 만적이 일으킨 봉기는 신분 차별을 극복하려는 움직임을 보여 준다. | O
 
 # ═══ Ⅲ-3. 고려의 대외 관계 ═══
 거란의 1차 침입 때 외교 담판으로 강동 6주를 확보한 인물은? | 서희
 거란의 3차 침입을 귀주에서 크게 물리친 인물은? | 강감찬
-거란의 침입 이후 고려가 북방 민족의 침입에 대비하여 쌓은 것은? | 천리장성
 윤관이 여진을 정벌하기 위해 건의하여 설치한 특수 부대는? | 별무반
-금이 군신 관계를 요구하자 이를 받아들이자고 주장하여 관철시킨 인물은? | 이자겸
-몽골의 사신 저고여가 피살된 사건을 계기로 몽골이 고려를 침입하였다. | O
 몽골에 맞서 싸우기 위해 최씨 무신 정권이 수도를 옮긴 곳은? | 강화도
 처인성에서 몽골 장수 살리타를 사살한 인물은? | 김윤후
-초조대장경이 불타자 부처의 힘으로 몽골의 침입을 막기 위해 새로 만든 것은? | 팔만대장경
+부처의 힘으로 몽골의 침입을 막기 위해 만든 것으로, 초조대장경이 불탄 뒤 새로 만든 것은? | 팔만대장경 / 재조대장경
 몽골과의 강화에 반대하여 강화도에서 진도, 제주도로 옮겨 가며 항쟁한 부대는? | 삼별초
 송과 일본은 물론 이슬람 상인까지 드나들었던 고려의 국제 무역항은? | 벽란도
 
 # ═══ Ⅲ-4. 원 간섭기와 공민왕 ═══
-원이 일본 정벌을 위해 설치하였다가 전쟁 후에도 유지하며 고려의 내정을 간섭한 기구는? | 정동행성
+원이 일본 정벌을 위해 설치하였다가 전쟁 뒤에도 유지하며 고려의 내정을 간섭한 기구는? | 정동행성
 원 간섭기에 원의 세력을 배경으로 성장한 새로운 지배 세력은? | 권문세족
-원 간섭기 관제 격하의 사례로 알맞은 것은? | 왕의 호칭에 '충'자를 붙임 | 왕을 황제라 부름 | 태자를 세자보다 높임 | 왕이 스스로 '짐'이라 칭함 | 1
-원 간섭기에 고려에는 몽골 풍습이, 몽골에는 고려 풍습이 유행하였다. | O | 해설: 각각 몽골풍, 고려양이라고 한다.
+원 간섭기 관제 격하의 사례로 알맞은 것은? | 왕의 호칭에 '충'자를 붙임 | 왕을 황제라 부름 | 왕이 스스로 '짐'이라 칭함 | 세자를 태자로 높임 | 1
 공민왕이 쌍성총관부를 공격하여 되찾은 지역은? | 철령 이북 | 강동 6주 | 동북 9성 | 요동 | 1
 공민왕이 신돈을 등용하여 설치한 기구로, 권문세족이 빼앗은 토지를 원래 주인에게 돌려준 곳은? | 전민변정도감
-공민왕이 국왕의 인사권을 되찾기 위해 폐지한 기구는? | 정방
-공민왕 때 성균관 정비와 과거제 개혁을 통해 성장하였고 성리학을 사상적 기반으로 삼은 세력은? | 신진 사대부
-14세기 말 홍건적과 왜구를 물리치며 백성의 신망을 얻어 성장한 대표적인 두 인물은? | 최영과 이성계 | 정몽주와 정도전 | 묘청과 김부식 | 신돈과 공민왕 | 1
+공민왕 때 성균관 정비와 과거제 개혁으로 성장하였고 성리학을 사상적 기반으로 삼은 세력은? | 신진 사대부
+14세기 말 홍건적과 왜구를 물리치며 백성의 신망을 얻어 성장한 두 인물은? | 최영과 이성계 | 정몽주와 정도전 | 묘청과 김부식 | 신돈과 공민왕 | 1
 
 # ═══ Ⅲ-5. 고려의 생활과 문화 ═══
 고려 시대에는 여성도 호주가 될 수 있었다. | O
-고려 시대에는 재산을 상속할 때 아들이 딸보다 더 많은 몫을 받는 것이 일반적이었다. | X | 해설: 아들과 딸, 태어난 순서에 상관없이 똑같이 나누어 받았다.
-고려 시대의 일반적인 혼인 형태는? | 일부일처제 | 일부다처제 | 처첩제 | 데릴사위만 가능 | 1
+고려 시대에는 재산을 상속할 때 아들이 딸보다 더 많은 몫을 받았다. | X | 해설: 아들딸, 태어난 순서에 상관없이 똑같이 나누어 받았다.
 김부식이 쓴 역사서로, 설화와 신화를 싣지 않은 책은? | 삼국사기
 일연이 쓴 역사서로, 민간에 전하는 전설까지 수록한 책은? | 삼국유사
-현존하는 세계에서 가장 오래된 금속 활자본은? | 직지심체요절
-성리학을 고려에 처음 소개한 인물은? | 안향
+현존하는 세계에서 가장 오래된 금속 활자본은? | 직지심체요절 / 직지
 
 # ═══ Ⅳ-1. 조선의 건국과 기틀 확립 ═══
 1388년 이성계가 요동 정벌 중 군대를 돌린 곳은? | 위화도
-4불가론은 이성계가 요동 정벌에 반대하며 내세운 주장이다. | O
 1391년 전현직 관리에게 경기 지역 토지의 수조권을 나누어 준 제도는? | 과전법
 신진 사대부 가운데 고려 왕조를 유지하려 한 온건파의 대표 인물은? | 정몽주 | 정도전 | 이성계 | 최영 | 1
-'조선'이라는 국호에 담긴 뜻으로 알맞은 것은? | 단군의 자손임을 강조하고 고조선을 계승한다는 의미 | 고구려를 계승한다는 의미 | 신라를 계승한다는 의미 | 명을 섬긴다는 의미 | 1
 1394년 조선이 개경에서 수도를 옮긴 곳은? | 한양
 조선이 국가 통치 이념으로 삼은 사상은? | 성리학
-태종이 국가 재정을 확충하기 위해 인구를 파악하려고 실시한 제도는? | 호패법
+태종이 인구를 파악하여 국가 재정을 늘리려고 실시한 제도는? | 호패법
 세종이 학문과 정책을 연구하기 위해 설치한 기관은? | 집현전
 세조가 편찬을 시작하고 성종이 완성한 조선의 기본 법전은? | 경국대전
 
-# ═══ Ⅳ-2. 사대교린의 외교 ═══
+# ═══ Ⅳ-2. 사대교린과 사림 ═══
 명에는 사대하고 여진과 일본에는 교린하는 조선의 외교 정책을 무엇이라 하는가? | 사대교린
-여진에 대한 회유책으로 국경 지역에 설치하여 교역하게 한 곳은? | 무역소
-세종 때 이종무가 왜구의 근거지로 보고 정벌한 섬은? | 쓰시마섬
-조선은 류큐, 시암, 자와 등 동남아시아 여러 나라와도 교역하였다. | O
-
-# ═══ Ⅳ-3. 사림의 성장과 사화 ═══
-사림은 성종 때 중앙 정계에 진출하여 주로 3사의 언관직에서 활동하였다. | O
-김일손이 사초에 김종직의 조의제문을 실은 것이 원인이 되어 일어난 사화는? | 무오사화
+세종 때 이종무가 왜구의 근거지로 보고 정벌한 섬은? | 쓰시마섬 / 대마도
+김일손이 사초에 김종직의 조의제문을 실은 일이 원인이 되어 일어난 사화는? | 무오사화
 조광조의 급진적인 개혁에 훈구 세력이 반발하여 일어난 사화는? | 기묘사화
-덕망 높은 유학자에게 제사를 지내고 지방 양반의 자제를 교육한 사림의 사설 교육 기관은? | 서원
-상부상조의 전통에 유교 윤리를 더한 향촌 자치 규약으로, 사림이 향촌을 주도하는 기반이 된 것은? | 향약
-선조 때 사림이 동인과 서인으로 나뉘어 붕당을 형성하게 된 계기가 된 관직은? | 이조 전랑
+덕망 높은 유학자에게 제사를 지내고 지방 양반 자제를 교육한 사림의 사설 교육 기관은? | 서원
+상부상조의 전통에 유교 윤리를 더한 향촌 자치 규약은? | 향약
+선조 때 사림이 동인과 서인으로 갈라지는 계기가 된 관직은? | 이조 전랑
 
-# ═══ Ⅳ-4. 민족 문화의 발달 ═══
+# ═══ Ⅳ-3. 민족 문화의 발달 ═══
 세종이 창제한 '백성을 가르치는 바른 소리'라는 뜻의 문자는? | 훈민정음
-훈민정음으로 지어 조선 건국의 정당성을 강조한 작품은? | 용비어천가
 삼강행실도는 충신, 효자, 열녀의 모범 사례를 실어 백성에게 유교 윤리를 보급하였다. | O
 우리나라 풍토에 맞는 농사 방법을 정리한 세종 때의 농서는? | 농사직설
-한양을 기준으로 하여 만든 조선의 역법서는? | 칠정산
-동양에서 현존하는 가장 오래된 세계 지도는? | 혼일강리역대국도지도
 강우량을 재기 위해 만든 조선의 과학 기구는? | 측우기
-우리나라에서 자라는 약재를 활용하는 방법을 정리한 의학서는? | 향약집성방
+동양에서 현존하는 가장 오래된 세계 지도는? | 혼일강리역대국도지도
 
-# ═══ Ⅳ-5. 왜란 이후와 호란 ═══
-광해군이 명과 후금 사이에서 어느 한쪽에 치우치지 않고 펼친 외교는? | 중립 외교
-인조반정은 광해군의 중립 외교와 폐모살제에 반발한 서인 세력이 일으켰다. | O
-인조 정권의 친명배금 정책 등을 배경으로 1627년에 일어난 전쟁은? | 정묘호란 | 병자호란 | 임진왜란 | 나당 전쟁 | 1
-병자호란 때 인조가 피신하여 45일간 머문 곳은? | 남한산성
-병자호란의 결과 인조가 청 태종에게 항복한 곳은? | 삼전도
-병자호란 직전 청과 싸우자고 주장한 입장을 무엇이라 하는가? | 주전론 | 해설: 청과 화친하자는 입장은 주화론이다.
-청을 정벌하여 치욕을 갚고 명에 대한 의리를 지키자는 주장은? | 북벌론 | 북학론 | 중립 외교 | 사대교린 | 1
-청의 발달된 문물을 받아들이자는 주장을 무엇이라 하는가? | 북학론`;
+# ═══ ★ 넌센스 보너스 (역사 몰라도 OK) ═══
+세상에서 가장 비싼 새는? | 참새 | 백조 | 독수리 | 공작 | 2 | 해설: 백조 = 100조!
+아몬드가 죽으면 무엇이 될까? | 다이아몬드 | 땅콩 | 호두 | 잣 | 1 | 해설: 죽은 아몬드 = 다이아몬드.
+왕이 넘어지면? | 킹콩 | 왕자 | 왕비 | 폐하 | 1 | 해설: 킹(왕)이 콩 하고 넘어졌으니 킹콩!
+세상에서 가장 추운 바다는? | 동해 | 황해 | 썰렁해 | 남해 | 3 | 해설: 썰렁해…
+세종대왕이 만들었다는 우유의 이름은? | 아야어여오요우유 | 딸기우유 | 바나나우유 | 초코우유 | 1 | 해설: ㅏㅑㅓㅕㅗㅛㅜㅠ!`;
 
 /* ===================== 저장 ===================== */
 const store={
@@ -573,7 +543,7 @@ const store={
 /* ===================== 설정 화면 ===================== */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const cfg=Object.assign({mode:'team',teams:4,names:[],size:50,rule:'event',timer:0,exact:1,sound:1,solo:'나'},store.get('sl_cfg',{}));
+const cfg=Object.assign({mode:'team',teams:4,names:[],size:50,rule:'event',timer:0,exact:1,sound:1,cho:1,solo:'나'},store.get('sl_cfg',{}));
 let QUESTIONS=[];
 
 function renderTeamCount(){
@@ -596,7 +566,7 @@ function syncChips(){
   document.querySelectorAll('.mode').forEach(b=>b.classList.toggle('on',b.dataset.mode===cfg.mode));
   $('#teamOpts').classList.toggle('hidden',cfg.mode!=='team');
   $('#soloOpts').classList.toggle('hidden',cfg.mode!=='solo');
-  [['size','size'],['rule','rule'],['timer','timer'],['exact','exact'],['sound','sound']].forEach(([attr,key])=>{
+  [['size','size'],['rule','rule'],['timer','timer'],['exact','exact'],['sound','sound'],['cho','cho']].forEach(([attr,key])=>{
     document.querySelectorAll(`[data-${attr}]`).forEach(b=>b.classList.toggle('on',String(cfg[key])===b.dataset[attr]));
   });
   $('#ruleHint').textContent=cfg.rule==='event'
@@ -607,6 +577,7 @@ document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{cfg.mode=b.dataset.
 document.querySelectorAll('[data-size]').forEach(b=>b.onclick=()=>{cfg.size=+b.dataset.size;syncChips()});
 document.querySelectorAll('[data-rule]').forEach(b=>b.onclick=()=>{cfg.rule=b.dataset.rule;syncChips()});
 document.querySelectorAll('[data-timer]').forEach(b=>b.onclick=()=>{cfg.timer=+b.dataset.timer;syncChips()});
+document.querySelectorAll('[data-cho]').forEach(b=>b.onclick=()=>{cfg.cho=+b.dataset.cho;syncChips()});
 document.querySelectorAll('[data-exact]').forEach(b=>b.onclick=()=>{cfg.exact=+b.dataset.exact;syncChips()});
 document.querySelectorAll('[data-sound]').forEach(b=>b.onclick=()=>{cfg.sound=+b.dataset.sound;syncChips()});
 $('#soloName').value=cfg.solo;$('#soloName').oninput=e=>cfg.solo=e.target.value;
@@ -635,7 +606,7 @@ function applyQ(showMsg){
   const {out,errs}=parseQ($('#qtext').value);
   const msg=$('#qMsg');
   if(!out.length){ if(showMsg){msg.className='qstatus err';msg.textContent='읽을 수 있는 문제가 없어요. 형식을 확인해 주세요.'} return false }
-  QUESTIONS=out; store.set('sl_q_g3',$('#qtext').value);
+  QUESTIONS=out; store.set('sl_q_g3d',$('#qtext').value);
   $('#qCount').textContent=`· ${out.length}문제`;
   if(showMsg){
     msg.className='qstatus '+(errs.length?'err':'ok');
@@ -643,7 +614,7 @@ function applyQ(showMsg){
   }
   return true;
 }
-$('#qtext').value=store.get('sl_q_g3',SAMPLE);
+$('#qtext').value=store.get('sl_q_g3d',SAMPLE);
 $('#qApply').onclick=()=>applyQ(true);
 $('#qSample').onclick=async()=>{if(await askConfirm('문제 되돌리기','입력한 문제를 지우고 기본 문제(3학년 1년 과정)로 되돌릴까요?','되돌리기')){$('#qtext').value=SAMPLE;applyQ(true)}};
 renderTeamCount();renderNames();syncChips();applyQ(false);
@@ -682,7 +653,7 @@ function startGame(){
   store.set('sl_cfg',cfg);
   P=PRESETS[cfg.size];
   const names=cfg.mode==='solo'?[cfg.solo||'나']:Array.from({length:cfg.teams},(_,i)=>cfg.names[i]||((i+1)+'번'));
-  S={mode:cfg.mode,rule:cfg.rule,timer:cfg.timer,exact:!!cfg.exact,sound:!!cfg.sound,
+  S={mode:cfg.mode,rule:cfg.rule,timer:cfg.timer,exact:!!cfg.exact,sound:!!cfg.sound,cho:!!cfg.cho,
      idx:0,turn:1,busy:false,over:false,wrong:[],log:[],
      players:names.map((n,i)=>({name:n,color:COLORS[i],num:i+1,pos:1,skip:false,shield:0,correct:0,total:0}))};
   qPool=[];
@@ -930,6 +901,37 @@ function nextQ(){
   if(!qPool.length){qPool=QUESTIONS.map((_,i)=>i);for(let i=qPool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[qPool[i],qPool[j]]=[qPool[j],qPool[i]]}}
   return QUESTIONS[qPool.pop()];
 }
+/* 단답형 초성 힌트 */
+const CHO_T=['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+function mainAnswer(a){return String(a).split(/[\/|]/)[0].replace(/[(（][^)）]*[)）]/g,'').trim()}
+function chosung(s){
+  let out='',n=0;
+  for(const ch of s){
+    const c=ch.codePointAt(0);
+    if(c>=0xAC00&&c<=0xD7A3){out+=CHO_T[Math.floor((c-0xAC00)/588)];n++}
+    else if(/\s/.test(ch)){out+=' '}
+    else{out+=ch;n++}
+  }
+  return {hint:out,len:n};
+}
+/* 단답형 채점: 띄어쓰기·문장부호 무시, 괄호 안팎과 / 로 나눈 표기 모두 정답 인정 */
+function normAns(s){return String(s).toLowerCase().replace(/\s+/g,'')
+  .replace(/[.,'"`’‘“”·ㆍ・…\-–—_()（）[\]{}<>《》「」!?！？~]/g,'')}
+function answerKeys(a){
+  const out=[];
+  String(a).split(/[\/|,、]|또는/).forEach(part=>{
+    const t=part.trim(); if(!t)return;
+    out.push(t);
+    out.push(t.replace(/[(（][^)）]*[)）]/g,''));
+    const inner=t.match(/[(（]([^)）]+)[)）]/g);
+    if(inner)inner.forEach(x=>out.push(x.slice(1,-1)));
+  });
+  return [...new Set(out.map(normAns).filter(Boolean))];
+}
+function isRight(input,a){
+  const v=normAns(input); if(!v)return false;
+  return answerKeys(a).includes(v);
+}
 function askQuiz(p,icon,title,sub){
   return new Promise(res=>{
     const q=nextQ();
@@ -937,19 +939,22 @@ function askQuiz(p,icon,title,sub){
     let body='';
     if(q.type==='mc') body=`<div class="opts">${q.opts.map((o,i)=>`<button class="btn opt" data-i="${i}"><span class="k">${i+1}</span><span>${esc(o)}</span></button>`).join('')}</div>`;
     if(q.type==='ox') body=`<div class="opts two"><button class="btn opt" data-i="O">O</button><button class="btn opt" data-i="X">X</button></div>`;
-    if(q.type==='short') body=`<div class="center"><button class="btn big" id="reveal">정답 확인하기</button><p class="sub" style="margin-top:10px">답을 말한 뒤 눌러 주세요.</p></div>`;
+    if(q.type==='short') body=`<div class="sarow"><input id="sa" type="text" inputmode="text" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="정답을 입력하세요" aria-label="정답 입력"><button class="btn green" id="saBtn">제출</button></div>
+      ${S.cho?`<div class="chobox">초성 힌트 <b>${esc(chosung(mainAnswer(q.a)).hint)}</b> <span>${chosung(mainAnswer(q.a)).len}글자</span></div>`:''}
+      <p class="sub center" style="margin-top:10px">띄어쓰기와 괄호, 가운뎃점은 없어도 정답으로 인정돼요.</p>`;
     const m=openModal(`
       <div class="mh"><span class="big">${icon}</span><div><h3>${esc(title)}</h3><div class="sub" style="margin:0">${nm(p)} · ${esc(sub)}</div></div></div>
       ${S.timer?'<div class="timer"><div></div></div>':''}
       <div class="qbox"><span class="qtag">${tag}</span><br>${esc(q.q)}</div>
       <div id="qbody">${body}</div><div id="qres"></div><div class="mfoot" id="qfoot"></div>`);
     let done=false,tid=null;
-    const finish=ok=>{
+    const finish=(ok,typed)=>{
       if(done)return;done=true;clearInterval(tid);
       p.total++; if(ok)p.correct++; else if(S.mode==='solo')S.wrong.push(q);
       ok?SFX.good():SFX.bad();
       const ans=q.type==='mc'?`${q.a+1}번 · ${q.opts[q.a]}`:q.a;
-      m.querySelector('#qres').innerHTML=`<div class="result ${ok?'ok':'no'}">${ok?'⭕ 정답!':'❌ 아쉬워요'}<br><span class="ans">정답: ${esc(ans)}</span>${q.exp?`<br>💡 ${esc(q.exp)}`:''}</div>`;
+      const mine=typed==null?'':`<br><span style="font-size:19px">내가 쓴 답: ${esc(typed)||'(빈칸)'}</span>`;
+      m.querySelector('#qres').innerHTML=`<div class="result ${ok?'ok':'no'}">${ok?'⭕ 정답!':'❌ 아쉬워요'}${mine}<br><span class="ans">정답: ${esc(ans)}</span>${q.exp?`<br>💡 ${esc(q.exp)}`:''}</div>`;
       const f=m.querySelector('#qfoot');f.innerHTML='<button class="btn big green">계속하기 ▶</button>';
       const b=f.querySelector('button');b.focus();b.onclick=()=>{m.remove();renderPlayers();res(ok)};
     };
@@ -961,18 +966,19 @@ function askQuiz(p,icon,title,sub){
     m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
       const v=q.type==='mc'?+b.dataset.i:b.dataset.i;mark(v);finish(v===q.a);
     });
-    const reveal=()=>{
-      clearInterval(tid);
-      m.querySelector('#qbody').innerHTML=`<div class="result" style="background:var(--gold);color:#1a1530"><span class="ans">정답: ${esc(q.a)}</span>${q.exp?`<br>💡 ${esc(q.exp)}`:''}</div>
-        <p class="sub center" style="margin-top:12px">맞혔나요?</p>
-        <div class="opts two"><button class="btn opt green" id="yes" style="font-family:var(--ko);font-size:28px">⭕ 맞혔어요</button><button class="btn opt red" id="no" style="font-family:var(--ko);font-size:28px">❌ 틀렸어요</button></div>`;
-      const fin=ok=>{
-        if(done)return;done=true;p.total++;if(ok)p.correct++;else if(S.mode==='solo')S.wrong.push(q);
-        ok?SFX.good():SFX.bad();m.remove();renderPlayers();res(ok);
-      };
-      m.querySelector('#yes').onclick=()=>fin(true);m.querySelector('#no').onclick=()=>fin(false);
+    const submitShort=()=>{
+      if(done)return;
+      const el=m.querySelector('#sa'),v=el?el.value:'';
+      if(el){el.disabled=true;el.blur()}
+      const b2=m.querySelector('#saBtn');if(b2)b2.disabled=true;
+      finish(isRight(v,q.a),v);
     };
-    const rv=m.querySelector('#reveal');if(rv)rv.onclick=reveal;
+    const sa=m.querySelector('#sa');
+    if(sa){
+      setTimeout(()=>{try{sa.focus()}catch(e){}},80);
+      sa.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();submitShort()}};
+      m.querySelector('#saBtn').onclick=submitShort;
+    }
     if(S.timer){
       const bar=m.querySelector('.timer div'),wrap=m.querySelector('.timer'),t0=Date.now(),T=S.timer*1000;
       tid=setInterval(()=>{
@@ -980,8 +986,9 @@ function askQuiz(p,icon,title,sub){
         wrap.classList.toggle('warn',left<5000);
         if(left<5000&&Math.floor(left/1000)!==Math.floor((left+100)/1000))beep(1200,.04);
         if(left<=0){clearInterval(tid);
-          if(q.type==='short'){toast('⏰ 시간 종료! 정답을 확인해요');reveal()}
-          else{toast('⏰ 시간 종료!');mark(null);finish(false)}
+          toast('⏰ 시간 종료!');
+          if(q.type==='short')submitShort();
+          else{mark(null);finish(false)}
         }
       },100);
     }
